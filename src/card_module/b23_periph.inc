@@ -82,6 +82,23 @@ B23_FN static u32 b23_build(u32 *l)
     return n;
 }
 
+#ifdef B24_DISPLAY
+/* B24 (2026-11-27, -DB24_DISPLAY with B23): read the display controller instead of the B23 list (B23's results are
+ * in DIAG17 / DIAG18). Instances 0x20140000 / 0x20144000 / 0x20148000 are the three the QEMU model covers;
+ * 0x2014C000 appears in the stock literals (0x2014D000 / E000 / F800) but is not modelled (camera only). Each
+ * instance: the 277 registers of b24_display.inc. */
+#include "b24_display.inc"
+#ifndef B24_EMU_INSTANCES
+#define B24_EMU_INSTANCES 4u
+#endif
+B23_FN static u32 b24_build(u32 *l)
+{
+    u32 n = 0u, k;
+    for (k = 0; k < B24_EMU_INSTANCES; k++) n = b24_instance(l, n, 0x20140000u + k * 0x4000u);
+    return n;
+}
+#endif
+
 /* ARM-state code (written as words, the module is Thumb): vector table, data-abort handler, reader loop.
  *   00 b .  04 b .  08 b .  0C b .  10 b dabt  14 b .  18 b .  1C b .
  *   20 dabt: mov r2, #1 ; subs pc, lr, #4               (flag, skip the faulting load)
@@ -136,7 +153,12 @@ B23_FN static void b23_snapshot(u32 *b)
     b23_run(code, test, 1u, tout);
     h[16] = tout[1];                                /* self-test flag: 1 = the abort was caught */
     if (tout[1] != 1u) { h[2] = 2u; goto done; }    /* the abort was not caught: touch no device */
+#ifdef B24_DISPLAY
+    n = b24_build(list);
+    h[1] = 24u;                                     /* record version 24: display list */
+#else
     n = b23_build(list);
+#endif
     out = list + ((n + 1u) & ~1u);
     if (n) b23_run(code, list, n, out);             /* the reader loop needs n >= 1 */
     h[4] = n;                                       /* registers read */
