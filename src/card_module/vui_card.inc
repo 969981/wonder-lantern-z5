@@ -1544,6 +1544,11 @@ IMG_FN static u32 vui_bat_glyph(u32 g)          /* 3 x 5, row 0 in bits 14-12; 1
     return (g & 1u) ? w >> 16 : w & 0x7FFFu;
 }
 
+#ifdef BAT_FONT2
+/* B19 (user 2026-11-27: the 3 x 5 block digits and '%' look abstract): digits and '%' from Noto Sans (SIL OFL 1.1),
+ * rendered offline at 1 px with a half-alpha edge level (research/battery-font/make_bat_font.py -> bat_font.inc). */
+#include "bat_font.inc"
+#endif
 IMG_FN static void vui_bat_draw(cm_t *c, u32 o, s32_v bx, s32_v by, u32 pc)
 {
     u32 col = pc <= 20u ? 0xE62E2EFFu : 0xFFFFFFFFu, g[4], n = 0u, t = 0u, i, row, k;
@@ -1561,6 +1566,20 @@ IMG_FN static void vui_bat_draw(cm_t *c, u32 o, s32_v bx, s32_v by, u32 pc)
         g[n++] = pc;
     }
     g[n++] = 10u;
+#ifdef BAT_FONT2
+    {
+        u32 half = (col & 0xFEFEFE00u) >> 1 | (col & 0x80808000u) >> 3 | 0xC0u;   /* ~0.6 x the colour, alpha 0xC0 */
+        s32_v tw = -(s32_v)VUI_BAT_GAP, y0 = by + 4 + (s32_v)(24u - VUI_BAT_CAP) / 2;
+        for (i = 0; i < n; i++) tw += (s32_v)(vui_bat_gw(g[i]) + VUI_BAT_GAP);
+        x = bx + 28 - tw / 2;
+        for (i = 0; i < n; i++) {
+            for (k = 0; (row = vui_bat_gr(g[i], k)) != 0u; k++)   /* x | y << 5 | w << 10 | h << 15 | level << 20 */
+                vui_bat_rect(c, VUI_RECT_FN, o, x + (s32_v)(row & 31u), y0 + (s32_v)((row >> 5) & 31u),
+                             (s32_v)((row >> 10) & 31u), (s32_v)((row >> 15) & 31u), (row >> 20) == 2u ? col : half);
+            x += (s32_v)(vui_bat_gw(g[i]) + VUI_BAT_GAP);
+        }
+    }
+#else
     x = bx + 28 - (s32_v)(n * 12u - 3u) / 2;
     for (i = 0; i < n; i++, x += 12) {
         u32 m = vui_bat_glyph(g[i]);
@@ -1575,6 +1594,7 @@ IMG_FN static void vui_bat_draw(cm_t *c, u32 o, s32_v bx, s32_v by, u32 pc)
             }
         }
     }
+#endif
 #ifdef VUI_DIAG_FOCUS
     c->vui_bat_n++;
 #endif
