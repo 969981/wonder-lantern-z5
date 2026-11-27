@@ -247,6 +247,20 @@ static s32 disp_request(void)
             overlay_diag_count(0u);
         }
     }
+#ifdef BOOT_ANIM
+    else if (anim_go && !m[4] && !m[3] && !m[20] && disp_gui_ready()) {
+        u32 handle = Z5_LEVEL_GUI_EVENT();
+        u32 object = *(volatile const u32 *)handle;
+        if (!(object & 3u) && object >= Z5_OVERLAY_RAM_LOW && object <= Z5_OVERLAY_RAM_HIGH - 4u &&
+            *(volatile const s32 *)object > 0) {
+            volatile u32 *dirty = (volatile u32 *)(disp_canvas(disp_output()) + 0x44u);
+            if (*dirty <= 1u) *dirty = 1u;
+            __asm__ volatile ("dmb sy" ::: "memory");
+            s32 rc = Z5_LEVEL_GUI_POST(handle, 4u);
+            if (rc) return rc;
+        }
+    }
+#endif
     return 0;
 }
 
@@ -423,7 +437,11 @@ static u32 disp_page(u32 event, u32 a1, u32 a2, u32 a3)
     if (!disp_gui_ready() || m[3] || m[20]) {
         m[4] = 0; m[16] = m[3] ? 9u : m[20] ? 10u : 2u;
         if (event == 9u) disp_remove();
-    } else if (event == 9u) {
+    } else if (event == 9u
+#ifdef BOOT_ANIM
+               || (!m[4] && boot_anim_active())
+#endif
+    ) {
         output = disp_output();
         if (disp_register(output)) {
             m[5] = output;

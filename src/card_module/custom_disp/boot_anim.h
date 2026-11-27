@@ -1,6 +1,6 @@
-/* B25: Matrix green digital rain -> "WonderLantern" boot animation (card-module only).
+/* B26: Matrix green digital rain -> "WonderLantern" boot animation (card-module only).
  * Runs in custom_disp_image on APPLV LCD/EVF OSD; any physical button or dial stops it immediately.
- * Z5 OSD surfaces are bottom-up (y=0 is bottom row); boot_anim_row_y() maps top-down screen Y.
+ * Real Z5 OSD surfaces are top-down (y=0 is top row, matching histogram_raster.h / aspect_mask.h).
  * All static data lives inside .z5img.custom_disp_image (no .rodata, no VFP/NEON, no libgcc division). */
 #ifdef BOOT_ANIM
 
@@ -23,10 +23,10 @@
 #define BA_BRIGHT    BA_RGBA(0x36, 0xFA, 0x74, 0xFF)
 #define BA_MID       BA_RGBA(0x14, 0xB8, 0x48, 0xFF)
 #define BA_DIM       BA_RGBA(0x08, 0x5E, 0x2A, 0xFF)
-#define BA_LOGO_BG   BA_RGBA(0x0C, 0x42, 0x2C, 0xFF)
-#define BA_LOGO_CORE BA_RGBA(0xEC, 0xFF, 0xF0, 0xFF)
-#define BA_LOGO_GLOW BA_RGBA(0x70, 0xFF, 0x98, 0xFF)
-#define BA_TEXT      BA_RGBA(0xB8, 0xFF, 0xCA, 0xFF)
+#define BA_LOGO_FILL BA_RGBA(0xDC, 0xFF, 0xE6, 0xFF)
+#define BA_LOGO_GLOW BA_RGBA(0x88, 0xFF, 0xAC, 0xFF)
+#define BA_LOGO_INK  BA_RGBA(0x0C, 0x56, 0x2E, 0xFF)
+#define BA_TEXT      BA_RGBA(0xC0, 0xFF, 0xD0, 0xFF)
 
 typedef struct {
     volatile u32 state;
@@ -199,17 +199,10 @@ Z5_IMAGE(custom_disp_image) static void boot_anim_init_rain(boot_anim_state *a)
 Z5_IMAGE(custom_disp_image) static void boot_anim_step(boot_anim_state *a)
 {
     a->frame++;
-    u32 elapsed = Z5_FULL_TICK - a->start_tick;
     for (u32 c = 0u; c < BOOT_ANIM_COLS; c++) {
         if (++a->col_acc[c] < a->col_spd[c]) continue;
         a->col_acc[c] = 0u;
         a->col_y[c]++;
-        if (a->col_y[c] >= 12) {
-            u32 lit = (u32)(a->col_y[c] - 11);
-            if (lit > 9u) lit = 9u;
-            if (lit > a->logo_lit[c]) a->logo_lit[c] = (u8)lit;
-        }
-        if (elapsed >= 600u) a->logo_lit[c] = 9u;
         if (a->col_y[c] - (s32)a->col_len[c] > (s32)BOOT_ANIM_ROWS + 2) {
             u32 r = boot_anim_rng(a);
             a->col_y[c] = (signed short)-((s32)(r & 15u));
@@ -219,14 +212,13 @@ Z5_IMAGE(custom_disp_image) static void boot_anim_step(boot_anim_state *a)
     }
 }
 
-/* Draw a 5x7 glyph at top-down screen coordinates (x0, y0) onto bottom-up Z5 OSD surface. */
+/* Draw a 5x7 glyph at top-down coordinates (x0, y0) onto top-down Z5 OSD surface. */
 Z5_IMAGE(custom_disp_image) static void boot_anim_glyph(
-    volatile u32 *px, u32 width, u32 height, u32 x0, u32 y0, u32 glyph_idx, u32 fg, u32 bg)
+    volatile u32 *px, u32 width, u32 x0, u32 y0, u32 glyph_idx, u32 fg, u32 bg)
 {
     const u8 *g = boot_anim_tables() + glyph_idx * 5u;
     for (u32 r = 0u; r < 7u; r++) {
-        u32 fb_y = height - 1u - (y0 + r);
-        volatile u32 *row = px + fb_y * width + x0;
+        volatile u32 *row = px + (y0 + r) * width + x0;
         u32 bit = 1u << r;
         row[0] = (g[0] & bit) ? fg : bg;
         row[1] = (g[1] & bit) ? fg : bg;
@@ -236,21 +228,32 @@ Z5_IMAGE(custom_disp_image) static void boot_anim_glyph(
     }
 }
 
-/* Overlay 1px bold stroke for WonderLantern glyphs without overwriting bg. */
-Z5_IMAGE(custom_disp_image) static void boot_anim_glyph_bold(
-    volatile u32 *px, u32 width, u32 height, u32 x0, u32 y0, u32 glyph_idx, u32 fg)
+/* Draw a 2x-scaled (10x14) crisp glyph for header / countdown / footer. */
+Z5_IMAGE(custom_disp_image) static void boot_anim_glyph2x(
+    volatile u32 *px, u32 width, u32 x0, u32 y0, u32 glyph_idx, u32 fg, u32 bg)
 {
     const u8 *g = boot_anim_tables() + glyph_idx * 5u;
     for (u32 r = 0u; r < 7u; r++) {
-        u32 fb_y = height - 1u - (y0 + r);
-        volatile u32 *row = px + fb_y * width + x0;
+        volatile u32 *r0 = px + (y0 + r * 2u) * width + x0;
+        volatile u32 *r1 = r0 + width;
         u32 bit = 1u << r;
-        if (g[0] & bit) row[1] = fg;
-        if (g[1] & bit) row[2] = fg;
-        if (g[2] & bit) row[3] = fg;
-        if (g[3] & bit) row[4] = fg;
-        if (g[4] & bit) row[5] = fg;
+        for (u32 c = 0u; c < 5u; c++) {
+            u32 col = (g[c] & bit) ? fg : bg;
+            r0[c * 2u] = col; r0[c * 2u + 1u] = col;
+            r1[c * 2u] = col; r1[c * 2u + 1u] = col;
+        }
     }
+}
+
+/* Fill a 7x11 glowing WonderLantern block with a shimmering dark-emerald Matrix glyph inside. */
+Z5_IMAGE(custom_disp_image) static void boot_anim_logo_cell(
+    volatile u32 *px, u32 width, u32 x0, u32 y0, u32 glyph_idx, u32 fill, u32 ink)
+{
+    for (u32 r = 0u; r < 11u; r++) {
+        volatile u32 *row = px + (y0 + r) * width + x0;
+        for (u32 c = 0u; c < 7u; c++) row[c] = fill;
+    }
+    boot_anim_glyph(px, width, x0 + 1u, y0 + 2u, glyph_idx, ink, fill);
 }
 
 Z5_IMAGE(custom_disp_image) static void boot_anim_fill_all(
@@ -340,39 +343,43 @@ Z5_IMAGE(custom_disp_image) static void boot_anim_paint(u32 surface, u32 width, 
     u32 ox = (width - 720u) >> 1;
     u32 oy = (height - 480u) >> 1;
 
-    /* Header (top-left): "Z5MOD / WONDERLANTERN" */
+    /* Header (top-left, 2x): "Z5MOD / WONDERLANTERN" */
     for (u32 i = 0u; i < 21u; i++) {
-        boot_anim_glyph(px, width, height, ox + 40u + i * 7u, oy + 16u, tbl[300u + i], BA_TEXT, BA_BG);
+        boot_anim_glyph2x(px, width, ox + 36u + i * 12u, oy + 12u, tbl[300u + i], BA_TEXT, BA_BG);
     }
-    /* Countdown (top-right): "4 S" .. "1 S" */
+    /* Countdown (top-right, 2x): "4 S" .. "1 S" */
     u32 elapsed = now - a->start_tick;
     u32 rem = elapsed < BOOT_ANIM_DURATION_MS ? BOOT_ANIM_DURATION_MS - elapsed : 0u;
     u32 sec = rem > 3000u ? 4u : rem > 2000u ? 3u : rem > 1000u ? 2u : 1u;
-    boot_anim_glyph(px, width, height, ox + 656u, oy + 16u, sec, BA_BRIGHT, BA_BG);
-    boot_anim_glyph(px, width, height, ox + 668u, oy + 16u, 28u /* 'S' */, BA_BRIGHT, BA_BG);
+    boot_anim_glyph2x(px, width, ox + 644u, oy + 12u, sec, BA_BRIGHT, BA_BG);
+    boot_anim_glyph2x(px, width, ox + 662u, oy + 12u, 28u /* 'S' */, BA_BRIGHT, BA_BG);
 
-    /* Footer (bottom-right): "ANY KEY: SKIP" */
+    /* Footer (bottom-right, 2x): "ANY KEY: SKIP" */
     for (u32 i = 0u; i < 13u; i++) {
-        boot_anim_glyph(px, width, height, ox + 586u + i * 7u, oy + 458u, tbl[321u + i], BA_TEXT, BA_BG);
+        boot_anim_glyph2x(px, width, ox + 524u + i * 12u, oy + 452u, tbl[321u + i], BA_TEXT, BA_BG);
     }
 
-    /* 80 x 34 Matrix rain + crisp glowing "WonderLantern" centerpiece */
+    /* 80 x 34 Matrix rain + high-contrast glowing "WonderLantern" centerpiece */
     u32 f = a->frame;
     for (u32 c = 0u; c < BOOT_ANIM_COLS; c++) {
         s32 head = a->col_y[c];
         s32 len = (s32)a->col_len[c];
         u32 gx = ox + 40u + c * 8u;
         u32 seed = a->col_seed[c];
-        u32 lit = a->logo_lit[c];
         for (u32 r = 0u; r < BOOT_ANIM_ROWS; r++) {
             u32 gy = oy + 36u + r * 12u;
-            u32 in_logo = (lit && r >= 12u && r < 12u + lit) ? boot_anim_logo_hit(tbl, c, r) : 0u;
+            u32 in_logo = boot_anim_logo_hit(tbl, c, r);
             s32 dy = head - (s32)r;
-            u32 fg = 0u;
+            u32 ch = (seed + r * 7u + ((f >> 1) & 31u)) & 31u;
             if (in_logo) {
-                fg = (((f + c + r) & 3u) == 0u) ? BA_LOGO_GLOW : BA_LOGO_CORE;
-            } else if (r >= 11u && r <= 21u) {
-                /* Keep gaps between WonderLantern letters dark/dim so every letter reads crisply. */
+                u32 fill = (dy >= 0 && dy <= 2) ? BA_HEAD :
+                           (((f + c + r) & 3u) == 0u ? BA_LOGO_GLOW : BA_LOGO_FILL);
+                boot_anim_logo_cell(px, width, gx, gy, ch, fill, BA_LOGO_INK);
+                continue;
+            }
+            u32 fg = 0u;
+            if (r >= 11u && r <= 21u) {
+                /* Keep gaps between WonderLantern letters dim so every letter pops sharply. */
                 if (dy >= 0 && dy <= len && ((c + r) & 1u)) fg = BA_DIM;
             } else if (dy == 0) {
                 fg = BA_HEAD;
@@ -384,16 +391,7 @@ Z5_IMAGE(custom_disp_image) static void boot_anim_paint(u32 surface, u32 width, 
                 fg = BA_DIM;
             }
             if (fg) {
-                u32 ch = (seed + r * 7u + ((f >> 1) & 31u)) & 31u;
-                if (in_logo) {
-                    /* Dense, bold characters inside WonderLantern strokes for maximum legibility. */
-                    if (ch == 1u || ch == 18u || ch == 29u) ch = 8u;
-                }
-                boot_anim_glyph(px, width, height, gx, gy, ch, fg, BA_BG);
-                if (in_logo) {
-                    /* Subtle 1px horizontal boldening makes WonderLantern pop like a glowing neon sign. */
-                    boot_anim_glyph_bold(px, width, height, gx, gy, ch, fg);
-                }
+                boot_anim_glyph(px, width, gx + 1u, gy + 2u, ch, fg, BA_BG);
             }
         }
     }
