@@ -55,6 +55,9 @@ B23_FN static u32 b23_build(u32 *l)
                                                      * unmodelled register by design (z5-lab-unmodeled) */
 #endif
     n = b23_range(l, n, 0x04304000u, 4u);           /* GICH HCR, VTR, VMCR, (0x0C) */
+#if defined(B23_EMU_LIST) && B23_EMU_LIST == 2
+    return n;                                       /* emulator (accurate, GIC-400 model): GICD, GICC and GICH */
+#endif
     n = b23_range(l, n, 0x0426C000u, 2u);           /* SP805 LOAD, VALUE */
     n = b23_range(l, n, 0x0426C008u, 1u);           /* CONTROL (not INTCLR at 0x00C, write-only) */
     n = b23_range(l, n, 0x0426C010u, 2u);           /* RIS, MIS */
