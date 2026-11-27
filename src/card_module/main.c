@@ -64,6 +64,9 @@ typedef struct {
 #ifdef BOOT_ANIM_MENU
     u32 boot_anim_on, boot_anim_row; /* B27: boot animation switch (MENU.DAT word 2 bit 22 = off) */
 #endif
+#ifdef ASYNC_CLIP_LOAD
+    volatile u32 clip_pending, clip_busy; /* B27: defer 1.WAV read from boot GUI callback to burst_task */
+#endif
 } bt_t;
 #define BTP(c)        ((bt_t *)(c)->burst_viewall_off)
 #endif
@@ -899,7 +902,11 @@ IMG_FN static u32 rd32(const u8 *p)
 #else
 #define CLIP_FN IMG_FN
 #endif
+#if defined(ASYNC_CLIP_LOAD) && defined(BULB_MENU)
+CLIP_FN static u32 load_clip_body(cm_t *c)
+#else
 CLIP_FN static u32 load_clip(cm_t *c)
+#endif
 {
     u32 f[16];
     u8 h[64];
@@ -953,6 +960,19 @@ CLIP_FN static u32 load_clip(cm_t *c)
     c->len = dlen;
     return 0;
 }
+
+#if defined(ASYNC_CLIP_LOAD) && defined(BULB_MENU)
+CLIP_FN static u32 load_clip(cm_t *c)
+{
+    if (BTP(c)) {
+        if (!__sync_bool_compare_and_swap(&BTP(c)->clip_busy, 0u, 1u)) return c->err;
+        BTP(c)->clip_pending = 0u;
+    }
+    u32 rc = load_clip_body(c);
+    if (BTP(c)) BTP(c)->clip_busy = 0u;
+    return rc;
+}
+#endif
 
 /* --- menu event handlers (event map functions; arguments unused) --------- */
 
@@ -2655,7 +2675,12 @@ static void first_run(cm_t *c)
     u8 *silent = (u8 *)z5_alloc(SILENT_LEN, 0);
     if (silent) {
         z5_memset(silent, 0, SILENT_LEN);
-#ifndef CM_SKIP_CLIP
+#if defined(ASYNC_CLIP_LOAD) && defined(BULB_MENU)
+        if (z5_audio_init(silent, SILENT_LEN) == 0) {
+            c->err = 0;
+            if (BTP(c) && c->on) BTP(c)->clip_pending = 1u;
+        }
+#elif !defined(CM_SKIP_CLIP)
         if (z5_audio_init(silent, SILENT_LEN) == 0) c->err = load_clip(c);
 #else
         if (z5_audio_init(silent, SILENT_LEN) == 0) c->err = 0;

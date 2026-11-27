@@ -720,6 +720,12 @@ IMG_FN static void burst_task(u32 unused)
     for (;;) {
         cm_t *c = cm_get();
         if (c) { burst_step(c); c->burst_tick += 1u; }
+#if defined(ASYNC_CLIP_LOAD) && defined(BULB_MENU)
+        if (c && BTP(c) && BTP(c)->clip_pending && c->phase == PH_DONE && c->burst_tick >= 4u) {
+            BTP(c)->clip_pending = 0u;
+            if (c->on && !c->len) c->err = load_clip(c);
+        }
+#endif
 #ifdef BULB_TIMER_MS
         if (c) bulb_step(c);
 #endif
