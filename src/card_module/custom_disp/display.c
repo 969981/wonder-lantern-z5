@@ -621,6 +621,15 @@ int custom_disp_init(void **owner, u32 before_level, u32 *hist_diagnostics, u32 
     return install(s);
 }
 
+#ifdef BOOT_ANIM
+void custom_disp_disable_boot_anim(void *owner)
+{
+    disp_state *s = (disp_state *)owner;
+    if (s && s->magic == (CUSTOM_DISP_MAGIC + CUSTOM_DISP_REVISION) && s->self == (u32)s)
+        s->boot_anim.state = BOOT_ANIM_DONE;
+}
+#endif
+
 u32 custom_disp_status(void *owner)
 {
     disp_state *s = (disp_state *)owner;

@@ -61,6 +61,9 @@ typedef struct {
     u32 a43_lv_poke;                /* B11: pending FX live-view refresh (tries | settle_ticks << 4) */
     u32 a43_lv_inject;              /* B12: mark 0x1624 present in the next live-view manager message (aspect_fw.inc) */
 #endif
+#ifdef BOOT_ANIM_MENU
+    u32 boot_anim_on, boot_anim_row; /* B27: boot animation switch (MENU.DAT word 2 bit 22 = off) */
+#endif
 } bt_t;
 #define BTP(c)        ((bt_t *)(c)->burst_viewall_off)
 #endif
@@ -247,6 +250,11 @@ typedef struct {
 #define CM_MAGIC      0x554E4D43u      /* 'CMNU' */
 #define BURST_CFG_MECH_OFF 0x10u        /* MENU.DAT word 2: mechanical burst speed-up off (burst_speed.inc) */
 #define BURST_CFG_SIL_OFF  0x20u        /* MENU.DAT word 2: electronic (silent) burst speed-up off */
+#ifdef BOOT_ANIM_MENU
+#define BOOT_ANIM_CFG_OFF  0x00400000u  /* B27: MENU.DAT word 2 bit 22 = boot animation off */
+#define BOOT_ANIM_SLOT     265u         /* free slot from reserved 262..265 */
+#define BOOT_ANIM_ID       0x2FE3u
+#endif
 #define CFG_MAGIC     0x4D53355Au      /* 'Z5SM' */
 #ifdef ASPECT43_FX
 #ifdef B2_LVSZ
@@ -602,7 +610,11 @@ IMG_FN static void save_cfg(cm_t *c)
     if (BTP(c)) data[4] |= (BTP(c)->a43_sel & 15u) << 12;   /* A69: photo aspect; 0 keeps the older word */
 #endif
     data[2] = CUSTOM_CFG_TAG | CUSTOM_NORMALIZE(c->custom_flags | CUSTOM_ENABLE_MASK) |
-              (c->burst_mech ? 0u : CUSTOM_CFG_MECH_OFF) | (c->burst_sil ? 0u : CUSTOM_CFG_SIL_OFF);
+              (c->burst_mech ? 0u : CUSTOM_CFG_MECH_OFF) | (c->burst_sil ? 0u : CUSTOM_CFG_SIL_OFF)
+#ifdef BOOT_ANIM_MENU
+              | ((BTP(c) && !BTP(c)->boot_anim_on) ? BOOT_ANIM_CFG_OFF : 0u)
+#endif
+              ;
     data[1] = c->on | (c->type << 8) | (c->vol << 16) | (c->grid << 24) | (c->zebra << 26) | (c->vui << 27) |
               ((c->focal_on ? 0u : 1u) << 28) |  /* group 104: bit 28 = focal display off */
               ((c->bat_on ? 0u : 1u) << 29) |    /* group 116: bit 29 = battery display off */
@@ -955,6 +967,9 @@ IMG_FN static void cfg_defaults(cm_t *c)
     c->snd_mech = 0u;                          /* A55: mechanical shots stay quiet unless switched on */
     c->on = 1u; c->type = 1u; c->vol = 5u; c->grid = STYLE_STOCK; c->zebra = 0u; c->vui = 0u; c->focal_on = 1u;
     c->bat_on = 1u; c->touch_on = 1u;
+#ifdef BOOT_ANIM_MENU
+    if (BTP(c)) BTP(c)->boot_anim_on = 1u;
+#endif
 #ifdef BURST_BOOT_OFF
     c->burst_mech = 0u; c->burst_sil = 0u;     /* A50: speed-up off at every power-on */
 #else
@@ -992,7 +1007,11 @@ IMG_FN static u32 cfg_load(cm_t *c)
                 u32 control_word = length == 16u ? data[3] : data[4];
                 u32 control = control_word & CUSTOM_CONTROL_MASK;
                 u32 current = (length == 16u || (length == 20u && timer_ok)) &&
+#ifdef BOOT_ANIM_MENU
+                    third == CUSTOM_CFG_TAG && (data[2] & 0x00800000u) == 0u &&
+#else
                     third == CUSTOM_CFG_TAG && (data[2] & 0x00C00000u) == 0u &&
+#endif
                     (control_word & ~0xF000u) == (CUSTOM_CONTROL_TAG | control) &&
                     ((control_word >> 12) & 15u) <= A43_PROFILES &&   /* A69: photo aspect */
                     CUSTOM_LOGICAL(control, 0u) <= 4u && CUSTOM_LOGICAL(control, 1u) <= 4u;
@@ -1017,6 +1036,9 @@ IMG_FN static u32 cfg_load(cm_t *c)
 #ifndef BURST_BOOT_OFF
             c->burst_mech = !(data[2] & CUSTOM_CFG_MECH_OFF);
             c->burst_sil = !(data[2] & CUSTOM_CFG_SIL_OFF);
+#endif
+#ifdef BOOT_ANIM_MENU
+            if (BTP(c)) BTP(c)->boot_anim_on = !(data[2] & BOOT_ANIM_CFG_OFF);
 #endif
         }
         if (length == 20u) c->custom_control = data[4] & CUSTOM_CONTROL_MASK;
@@ -1764,6 +1786,47 @@ IMG_FN static u32 sound_entry_ok(u32 a0, u32 a1, u32 a2, u32 a3)
 #ifdef JPEG_A44
 #include "a44_menu.inc"
 #endif
+#ifdef BOOT_ANIM_MENU
+IMG_FN static void boot_anim_label(cm_t *c)
+{
+    u32 on = BTP(c) ? BTP(c)->boot_anim_on : 1u;
+    if (BTP(c) && BTP(c)->boot_anim_row) {
+        volatile u32 *r = (volatile u32 *)BTP(c)->boot_anim_row;
+        r[4] = (r[4] & ~(F_ASCII | F_UTF16)) | (c->hans ? F_UTF16 : F_ASCII);
+    }
+    u32 n = 0;
+    if (c->hans) {
+        u16 b[10];
+        hz_put(b, &n, 0x5F00u); hz_put(b, &n, 0x673Au); hz_put(b, &n, 0x52A8u); hz_put(b, &n, 0x753Bu);
+        hz_put(b, &n, 0xFF1Au); hz_put(b, &n, on ? 0x5F00u : 0x5173u);
+        b[n] = 0;
+        FW(set_fn, UTF16_SET)(b, BOOT_ANIM_SLOT, HANS_STYLE);
+        *(volatile u8 *)RUNTIME_STYLE = HANS_FONT;
+    } else {
+        char b[20];
+        en_put(b, &n, 'B'); en_put(b, &n, 'o'); en_put(b, &n, 'o'); en_put(b, &n, 't');
+        en_put(b, &n, ' '); en_put(b, &n, 'a'); en_put(b, &n, 'n'); en_put(b, &n, 'i'); en_put(b, &n, 'm');
+        en_put(b, &n, ':'); en_put(b, &n, ' ');
+        if (on) { en_put(b, &n, 'O'); en_put(b, &n, 'n'); }
+        else { en_put(b, &n, 'O'); en_put(b, &n, 'f'); en_put(b, &n, 'f'); }
+        b[n] = 0;
+        FW(set_fn, ASCII_SET)(b, BOOT_ANIM_SLOT, 0u);
+    }
+}
+
+IMG_FN static u32 boot_anim_toggle_ok(u32 a0, u32 a1, u32 a2, u32 a3)
+{
+    cm_t *c = cm_get();
+    (void)a0; (void)a1; (void)a2; (void)a3;
+    if (c && BTP(c) && cfg_ready(c)) {
+        BTP(c)->boot_anim_on = !BTP(c)->boot_anim_on;
+        boot_anim_label(c);
+        save_cfg(c);
+        ((void (*)(u32, u32, u32))(REFRESH | 1u))(REFRESH_ARG, 3u, 7u);
+    }
+    return 0;
+}
+#endif
 IMG_FN static void hub_labels(cm_t *c)
 {
     u32 k, kind = c->hans ? F_UTF16 : F_ASCII;
@@ -1782,6 +1845,9 @@ IMG_FN static void hub_labels(cm_t *c)
     a44_label(c);
 #endif
     if (c->burst_row) burst_label(c);          /* burst speed-up setup row */
+#ifdef BOOT_ANIM_MENU
+    if (BTP(c) && BTP(c)->boot_anim_row) boot_anim_label(c);
+#endif
 #ifdef VUI_DIAG_FOCUS
     save_label(c);
 #endif
@@ -2228,6 +2294,9 @@ static u32 install_menu(cm_t *c)
 #ifdef JPEG_A44
     extra += 1u; /* Save diagnostics follows the other two extension rows. */
 #endif
+#ifdef BOOT_ANIM_MENU
+    extra += 1u; /* B27: Boot animation On/Off toggle row. */
+#endif
     u32 *rows = (u32 *)z5_alloc((STOCK_ROWS + extra) * ROW_SIZE, 0);
     u32 *disp = (u32 *)z5_alloc((STOCK_ROWS + extra) * 4u, 0);
     if (!rows || !disp) return 13u;
@@ -2260,6 +2329,20 @@ static u32 install_menu(cm_t *c)
             build_map(((const u32 *)SETUP_DISP)[STOCK_ROWS - 1u], img_addr(c, save_ok), STAY);
         if (!disp[STOCK_ROWS + 2u]) return 28u;
         save_label(c);
+    }
+#endif
+#ifdef BOOT_ANIM_MENU
+    {
+        u32 idx = extra - 1u;
+        u32 *ba = entry + idx * ROW_WORDS;
+        copy_words(ba, entry, ROW_WORDS);
+        ba[0] = BOOT_ANIM_SLOT;
+        ba[6] = BOOT_ANIM_ID;
+        disp[STOCK_ROWS + idx] =
+            build_map(((const u32 *)SETUP_DISP)[STOCK_ROWS - 1u], img_addr(c, boot_anim_toggle_ok), STAY);
+        if (!disp[STOCK_ROWS + idx]) return 29u;
+        if (BTP(c)) BTP(c)->boot_anim_row = (u32)ba;
+        boot_anim_label(c);
     }
 #endif
     if (0) {                                   /* group 116: these rows are on the hub now */
@@ -2609,7 +2692,12 @@ static void first_run(cm_t *c)
     }
 #endif
     c->custom_disp_rc = custom_disp_init(&c->custom_disp, img_addr(c, vui_hist_before_level), &c->vui_hist_sample_calls, &c->custom_flags);
-    if (!c->custom_disp_rc) ((void (*)(void *))img_addr(c, custom_apply))(c);
+    if (!c->custom_disp_rc) {
+        ((void (*)(void *))img_addr(c, custom_apply))(c);
+#if defined(BOOT_ANIM) && defined(BOOT_ANIM_MENU)
+        if (BTP(c) && !BTP(c)->boot_anim_on) custom_disp_disable_boot_anim(c->custom_disp);
+#endif
+    }
 }
 
 /* The module's block as this anchor describes it, read without writing anything;

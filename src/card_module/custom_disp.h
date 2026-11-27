@@ -10,4 +10,7 @@
 int custom_disp_init(void **owner, u32 before_level, u32 *hist_diagnostics, u32 *custom_flags);
 u32 custom_disp_status(void *owner);
 u32 custom_disp_format(void *owner, char *text, u32 cap);
+#ifdef BOOT_ANIM
+void custom_disp_disable_boot_anim(void *owner);
+#endif
 #endif
