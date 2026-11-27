@@ -17,6 +17,9 @@ typedef struct {
     u32 mask_owned[4], mask_next, mask_paints, mask_erases, mask_pixels;  /* A74 4:3 mask */
     u32 mask_ratio[4];                                                    /* A81: ratio painted per owned surface */
     u32 mask_only_paints;                                                 /* A86: mask-only passes while busy */
+#ifdef BOOT_ANIM
+    u32 boot_anim;                                                        /* B25: boot animation state pointer */
+#endif
 } overlay_state;
 
 Z5_IMAGE(custom_disp_image) static overlay_state *overlay_data(void)
@@ -32,11 +35,15 @@ Z5_IMAGE(custom_disp_image) static u32 overlay_mask_reason(void)
      * the checked shooting snapshot before the shared scheduler was added. */
     if ((!disp_output() && !Z5_CUSTOM_DISP_SHOOTING_PAGE()) || (Z5_CUSTOM_DISP_PRIMARY_DISPLAY != 1u && Z5_CUSTOM_DISP_PRIMARY_DISPLAY != 4u) ||
         Z5_PROBE_SELECTOR != 1u ||
-        s[0x18e] != 0u || s[0x18e] != Z5_NATIVE_DISP_PAGE || !(disp_flags() & 1u) || s[0x40] || s[0x41] || s[0x196] ||
+        s[0x40] || s[0x41] || s[0x196] ||
         (s[0x197] != 0u && s[0x197] != 3u) ||
         *(volatile const u32 *)(s + 0x2e8) > 1u ||
         *(volatile const u32 *)(s + 0x2f4) ||
         *(volatile const u16 *)(s + 0x358) > 2u) return 2u;
+#ifdef BOOT_ANIM
+    if (overlay_data()->boot_anim && *(volatile const u32 *)overlay_data()->boot_anim != 0u) return 0u;
+#endif
+    if (s[0x18e] != 0u || s[0x18e] != Z5_NATIVE_DISP_PAGE || !(disp_flags() & 1u)) return 2u;
     if (Z5_FULL_BUSY_WORD || Z5_OVERLAY_CONDITION(12u) || Z5_OVERLAY_BUSY()) return 4u;
     return 0u;
 }

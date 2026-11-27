@@ -24,6 +24,9 @@
  * 24/25 leading widgets, 26 leading callback, 27 output states,
  * 28 histogram diagnostics, 29 k override, 30 settings flags, 31 native-level ownership. */
 Z5_IMAGE(custom_disp_image) static volatile u32 *disp_metadata(void);
+#ifdef BOOT_ANIM
+Z5_IMAGE(custom_disp_image) static u32 boot_anim_active(void);
+#endif
 
 #include "output.h"
 
@@ -67,17 +70,26 @@ Z5_IMAGE(custom_disp_image) static u32 disp_flags(void)
 
 Z5_IMAGE(custom_disp_image) static int disp_shooting(void)
 {
+#ifdef BOOT_ANIM
+    u32 anim = boot_anim_active();
+    if (!anim && !(disp_flags() & 1u)) return 0;
+#else
     if (!(disp_flags() & 1u)) return 0;
+#endif
     if (!disp_output() && Z5_GUI_UI_MODE() != 0u) return 0;
     volatile const u8 *s = (volatile const u8 *)Z5_OVERLAY_SNAPSHOT;
-    if (!((Z5_CUSTOM_DISP_PRIMARY_DISPLAY == 4u && s[0x18e] == 0u) ||
-          (Z5_CUSTOM_DISP_PRIMARY_DISPLAY == 1u && s[0x18e] == 0u)) ||
-        Z5_PROBE_SELECTOR != 1u ||
+    if (Z5_PROBE_SELECTOR != 1u ||
         s[0x40] || s[0x41] || s[0x196] ||
         (s[0x197] != 0u && s[0x197] != 3u) ||
         *(volatile const u32 *)(s + 0x2e8) > 1u ||
         *(volatile const u32 *)(s + 0x2f4) ||
-        *(volatile const u16 *)(s + 0x358) > 2u || Z5_FULL_BUSY_WORD) return 0;
+        *(volatile const u16 *)(s + 0x358) > 2u) return 0;
+#ifdef BOOT_ANIM
+    if (anim) return Z5_CUSTOM_DISP_PRIMARY_DISPLAY == 1u || Z5_CUSTOM_DISP_PRIMARY_DISPLAY == 4u;
+#endif
+    if (!((Z5_CUSTOM_DISP_PRIMARY_DISPLAY == 4u && s[0x18e] == 0u) ||
+          (Z5_CUSTOM_DISP_PRIMARY_DISPLAY == 1u && s[0x18e] == 0u)) ||
+        Z5_FULL_BUSY_WORD) return 0;
     return s[0x18e] == Z5_NATIVE_DISP_PAGE;
 }
 
@@ -195,8 +207,26 @@ __attribute__((optimize("no-if-conversion,no-if-conversion2")))
 static s32 disp_request(void)
 {
     volatile u32 *m = disp_metadata();
+#ifdef BOOT_ANIM
+    u32 anim_go = overlay_data()->boot_anim && *(volatile const u32 *)overlay_data()->boot_anim != 0u;
+    if (anim_go) {
+        u32 p = ((u32 (*)(void))0x101ED79Fu)();
+        volatile u32 *st = (volatile u32 *)overlay_data()->boot_anim;
+        if (st[0] == 2u && st[5] && !(p & 3u) && p >= 0xC1800000u && p <= 0xCD800000u - 0x9Cu) {
+            if ((*(volatile const u32 *)(p + 0x04u) & ~st[6]) ||
+                (*(volatile const u32 *)(p + 0x18u) & ~st[7]) ||
+                (*(volatile const u32 *)(p + 0x2Cu) & ~st[8]) ||
+                (*(volatile const u32 *)(p + 0x40u) & ~st[9])) {
+                st[0] = 3u;
+            }
+        }
+    }
+    if (m[4] && !m[3] && !m[20] && disp_gui_ready() &&
+        (overlay_data()->active || anim_go) &&
+#else
     if (m[4] && !m[3] && !m[20] && disp_gui_ready() &&
         overlay_data()->active &&
+#endif
         *(volatile const u32 *)(disp_widget(0u) + 0x4cu) == m[8] &&
         *(volatile const u32 *)(disp_widget(1u) + 0x4cu) == m[8]) {
         u32 handle = Z5_LEVEL_GUI_EVENT();
@@ -429,6 +459,9 @@ typedef struct {
     u32 hist_diagnostics, custom_flags;
     refresh_override refresh;
     native_level_state native_level;
+#ifdef BOOT_ANIM
+    boot_anim_state boot_anim;
+#endif
 } disp_state;
 
 
@@ -459,7 +492,11 @@ static int install(disp_state *s)
     u32 start = (u32)disp_metadata & ~1u;
     u32 length = ((u32)disp_metadata_end & ~1u) - start;
     u32 offset = (u32)disp_metadata() - start;
+#ifdef BOOT_ANIM
+    if (!length || length > 24576u || (offset & 3u) || offset > length ||
+#else
     if (!length || length > 12288u || (offset & 3u) || offset > length ||
+#endif
         Z5_FULL_META_BYTES > length - offset) return -3;
     u8 *copy = (u8 *)z5_alloc(length + 31u, 0);
     u8 *buffers = (u8 *)z5_alloc(BUFFER_BYTES, 0);
@@ -494,6 +531,11 @@ static int install(disp_state *s)
     m[29] = (u32)&s->refresh;
     m[30] = s->custom_flags;
     m[31] = (u32)&s->native_level;
+#ifdef BOOT_ANIM
+    s->boot_anim.state = BOOT_ANIM_ARMED;
+    s->outputs[0].boot_anim = (u32)&s->boot_anim;
+    s->outputs[1].boot_anim = (u32)&s->boot_anim;
+#endif
     for (u32 output = 0; output < 2u; output++) {
         s->outputs[output].reason = 7u;
         level_state *l = s->level + output;

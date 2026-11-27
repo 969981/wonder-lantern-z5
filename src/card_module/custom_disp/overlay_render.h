@@ -1,6 +1,7 @@
 /* Both outputs skip the native first walk, drawing on later checked walks.
  * Native controls keep their usual order. No firmware or instruction edits. */
 #include "aspect_mask.h"
+#include "boot_anim.h"
 #define Z5_WALK_FIRST_RETURN  0x1030D8B5u
 #define Z5_WALK_SECOND_RETURN 0x1030D8DFu
 #define Z5_WALK_THIRD_RETURN  0x1030D8F9u
@@ -64,6 +65,20 @@ Z5_IMAGE(custom_disp_image) static void overlay_source_prepare(u32 object)
         !disp_pass_matches(disp_output())) return;
     u32 start = Z5_FULL_TICK;
     level_retire(disp_output());
+#ifdef BOOT_ANIM
+    boot_anim_poll();
+    if (boot_anim_data() && boot_anim_data()->state == BOOT_ANIM_CLEAN) {
+        u32 native = Z5_LEVEL_FAST_BUFFER;
+        const u16 *sz = Z5_LEVEL_FAST_SIZE(0u);
+        if (native && !(native & 3u) && sz && disp_size_supported(disp_output(), sz[0], sz[1])) {
+            u32 mapped = Z5_LEVEL_FAST_SURFACE(native);
+            if (mapped && !(mapped & 3u)) {
+                boot_anim_clean_surface(mapped, sz[0], sz[1]);
+                level_sparse_publish(mapped);
+            }
+        }
+    }
+#endif
     overlay_diag_cost(1u, Z5_FULL_TICK - start);
 }
 
@@ -114,6 +129,10 @@ static u32 overlay_source_paint_impl(u32 object)
      * ordering, surface and descriptor check below still applies. */
     u32 why = overlay_reason();
     u32 mask_only = (why == 4u || (why == 0u && !s->active)) && aspect_mask_ratio();
+#ifdef BOOT_ANIM
+    u32 anim_only = boot_anim_active();
+    if (anim_only) mask_only = 1u;
+#endif
     if (m[18] || !m[4] || m[3] || (!s->active && !mask_only) || !disp_pass_matches(output) || (why && !mask_only) ||
         *(volatile const u32 *)(object + 0x4cu) != m[8]) return overlay_source_refuse(s, 2u);
     if (overlay_source_tail(object) != 1u) {
@@ -189,9 +208,20 @@ static u32 overlay_source_paint_impl(u32 object)
     /* The leading callback retired this bank before native painters. Do not
      * erase or restore it here: native controls have just finished drawing. */
     s->drawing_image = mapped; s->drawing_bank = native; s->ready = 1u;
+#ifdef BOOT_ANIM
+    u32 painted = 1u;
+    if (boot_anim_active()) {
+        boot_anim_paint(mapped, width, height);
+    } else {
+        painted = (!mask_only && (flags & 2u)) ? level_paint() : 1u;
+        aspect_mask_paint(s, mapped, width, height);   /* A74: 4:3 live-view mask (LCD); A79: EVF too */
+        if (mask_only) s->mask_only_paints++;
+    }
+#else
     u32 painted = (!mask_only && (flags & 2u)) ? level_paint() : 1u;
     aspect_mask_paint(s, mapped, width, height);   /* A74: 4:3 live-view mask (LCD); A79: EVF too */
     if (mask_only) s->mask_only_paints++;
+#endif
     s->ready = 0; s->drawing_image = s->drawing_bank = 0;
     if (!disp_pass_matches(output)) { m[18] = 0; return overlay_source_refuse(s, 32u); }
     overlay_diag_cost(1u, Z5_FULL_TICK - start);
