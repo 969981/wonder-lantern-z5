@@ -735,6 +735,10 @@ IMG_FN static void burst_task(u32 unused)
 #ifdef B21_PROBE
         if (c) b21_step(c);                    /* B21 readout: hardware probe, one step per tick */
 #endif
+#if defined(B22_SYSMAP) && defined(B22_EMU_SELF)
+        if (c && c->dg_buf && *(volatile u32 *)CM_MS_CLOCK > 12000u && !(c->burst_tick & 63u))
+            b22_snapshot((u32 *)c->dg_buf);    /* emulator only: no saved record there, refresh the map every ~3 s */
+#endif
 #ifdef BULB_MENU
         if (c && c->dg_buf && BTP(c)) for (u32 i = 0u; i < 12u; i++) ((volatile u32 *)(c->dg_buf + 0xDC0u))[i] = BTP(c)->q[i];
 #endif
