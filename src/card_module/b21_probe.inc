@@ -157,7 +157,15 @@ B21_FN static void b21_fpu(volatile u32 *b)
     __asm__ volatile ("mrc p15, 0, %0, c1, c0, 2" : "=r"(rb));
     b[B21_CPACR_RB] = rb;
     b[B21_FPU] = (rb & 0x00F00000u) == 0x00F00000u ? 1u : (rb & 0x00F00000u) ? 2u : 0u;   /* 1 full, 2 partial, 0 none */
+#ifdef B21_FPU_UNDEF_TEST
+    /* Emulator only (never on the camera): run the VMRS even without cp10/cp11, to check that the accurate QEMU
+     * profile raises UNDEF like the camera would. Marker: RSV51 = 1 before, 2 after. */
+    b[B21_RSV51] = 1u;
+    b21_fpu_id(b);
+    b[B21_RSV51] = 2u;
+#else
     if (b[B21_FPU] == 1u) b21_fpu_id(b);
+#endif
     __asm__ volatile ("mcr p15, 0, %0, c1, c0, 2\nisb" :: "r"(orig) : "memory");
     b21_irq_restore(cpsr);
 }
