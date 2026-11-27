@@ -654,11 +654,17 @@ IMG_FN static void save_cfg(cm_t *c)
 
 #ifdef VUI_DIAG_FOCUS
 /* Write the recorder image to A:\SHUTTER\DIAG.BIN; like MENU.DAT, only an existing file is overwritten. */
+#if defined(B23_PERIPH) && !defined(B22_SYSMAP)
+#error "B23_PERIPH needs B22_SYSMAP"
+#endif
 #ifdef B22_SYSMAP
 #if defined(B6_LVSNAP) || defined(AF_RAMDUMP) || defined(VUI_DIAG_RAMDUMP)
 #error "B22_SYSMAP uses the record's 0x4000 .. 0x10000 like B6 / AF_RAMDUMP / VUI_DIAG_RAMDUMP"
 #endif
 #include "b22_sysmap.inc"      /* B22 readout: page tables, IRQ tables, GIC variables -> DIAG 0x4000 at save */
+#ifdef B23_PERIPH
+#include "b23_periph.inc"      /* B23 readout: peripheral ID / status registers (abort-protected) -> DIAG 0x8000 */
+#endif
 #endif
 IMG_FN static void diag_write(cm_t *c)
 {
@@ -802,6 +808,9 @@ IMG_FN static void diag_write(cm_t *c)
     {   /* B22: system map (b22_sysmap.inc), after the file is open like B6; then clean the record to memory */
         u32 a;
         b22_snapshot(b);
+#ifdef B23_PERIPH
+        b23_snapshot(b);
+#endif
         for (a = (u32)b & ~31u; a < (u32)b + DG_SIZE; a += 32u) __asm__ volatile ("mcr p15, 0, %0, c7, c10, 1" :: "r"(a) : "memory");
         __asm__ volatile ("dsb sy" ::: "memory");
     }

@@ -19,7 +19,11 @@
  * decode: research/qemu/decode_b22.py. camera_verified: false. */
 #define B22_OFF      0x4000u
 #define B22_REC_OFF  0x5000u
+#ifdef B23_PERIPH
+#define B22_REC_END  0x7F80u          /* B23 uses 0x7F80 (reader code) .. 0x10000 */
+#else
 #define B22_REC_END  0x10000u
+#endif
 #define B22_FN __attribute__((section(".z5img.cm"), noinline, used, optimize("no-tree-loop-distribute-patterns", \
                               "no-jump-tables", "no-tree-switch-conversion")))
 
