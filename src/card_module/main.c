@@ -855,7 +855,16 @@ IMG_FN static u32 rd32(const u8 *p)
 /* Load A:\SHUTTER\<type>.WAV, scale it to the volume and hand it to the audio
  * task in a buffer of four times its length (silence after the clip, as
  * z5_audio_init builds it). Returns 0 or an ERR_ code; c->len follows. */
-IMG_FN static u32 load_clip(cm_t *c)
+#ifdef LOAD_CLIP_FIX
+/* B20 (2026-11-27): -Os turned the volume -> gain chain below into a .rodata table (CSWTCH) outside the heap image,
+ * so changing type / volume or "reload" at run time read the freed original image. No jump tables or switch
+ * conversion here, so the gain comes from immediates. */
+#define CLIP_FN __attribute__((section(".z5img.cm"), noinline, used, optimize("no-tree-loop-distribute-patterns", \
+                               "no-jump-tables", "no-tree-switch-conversion")))
+#else
+#define CLIP_FN IMG_FN
+#endif
+CLIP_FN static u32 load_clip(cm_t *c)
 {
     u32 f[16];
     u8 h[64];
