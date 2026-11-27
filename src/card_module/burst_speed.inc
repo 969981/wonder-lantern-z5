@@ -732,6 +732,9 @@ IMG_FN static void burst_task(u32 unused)
         if (c) b5_step(c);                     /* B5 readout: RAM image after a saved record */
 #endif
 #endif
+#ifdef B21_PROBE
+        if (c) b21_step(c);                    /* B21 readout: hardware probe, one step per tick */
+#endif
 #ifdef BULB_MENU
         if (c && c->dg_buf && BTP(c)) for (u32 i = 0u; i < 12u; i++) ((volatile u32 *)(c->dg_buf + 0xDC0u))[i] = BTP(c)->q[i];
 #endif

@@ -68,6 +68,76 @@ def retained_branch_checks(elf):
             for name, start, end in images]
 
 
+# Functions that may read data outside the heap image: run only at install, while the original image still exists.
+INSTALL_ONLY_DATA = {'fx_install'}
+# Functions allowed to contain coprocessor 10/11 (VFP/NEON) instructions: the B21 probe reads the FPU ID registers
+# only after CPACR showed that cp10/cp11 exist.
+FPU_ID_ONLY = {'b21_fpu_id'}
+
+
+def image_data_and_fpu_checks(elf, mapfile, definitions):
+    """B21 (2026-11-27): two hard checks the pinned imgcheck.py lacks.
+
+    1. Heap-image code (.z5img*) must not build a PC-relative address of data outside the image (GCC -Os switch
+       conversion CSWTCH tables, string or array literals): the loader frees the original image after install.
+       load_clip had one in every release up to B18 (fixed by -DLOAD_CLIP_FIX); without that switch it is reported
+       but allowed, so the old builds stay reproducible.
+    2. No VFP / NEON instruction anywhere (the camera core may have none; QEMU's Cortex-A15 profile would hide it),
+       except the probe's FPU ID read.
+    """
+    ranges, pending = [], None
+    for line in Path(mapfile).read_text(encoding='utf-8', errors='replace').splitlines():
+        m = re.match(r'\s*(\.z5img\.\S*)\s*$', line)
+        if m:
+            pending = m[1]
+            continue
+        m = re.match(r'\s*(\.z5img\.\S*)?\s+0x([0-9a-f]+)\s+0x([0-9a-f]+)\s', line)
+        if m and (m[1] or pending):
+            start = int(m[2], 16)
+            ranges.append((start, start + int(m[3], 16)))
+        pending = None
+    inside = lambda a: any(s <= a < e for s, e in ranges)
+    lines = subprocess.check_output(['arm-none-eabi-objdump', '-d', str(elf)], text=True).splitlines()
+    words = {}
+    for line in lines:
+        m = re.match(r'\s+([0-9a-f]+):\s+[0-9a-f]{8}\s+\.word\s+0x([0-9a-f]+)', line)
+        if m:
+            words[int(m[1], 16)] = int(m[2], 16)
+    allowed = set(INSTALL_ONLY_DATA) | (set() if '-DLOAD_CLIP_FIX' in definitions else {'load_clip'})
+    func, data_refs, fpu = None, [], []
+    for i, line in enumerate(lines):
+        m = re.match(r'^([0-9a-f]+) <(.*)>:$', line)
+        if m:
+            func = (int(m[1], 16), m[2])
+            continue
+        m = re.match(r'^\s*([0-9a-f]+):\s+(?:[0-9a-f]{4,8}\s+)+([a-z][a-z0-9.]*)\s*(.*)', line)
+        if not (m and func):
+            continue
+        mnemonic, operands = m[2], m[3]
+        if (mnemonic.startswith('v') or re.search(r'\bp1[01]\b', operands)) and func[1] not in FPU_ID_ONLY:
+            fpu.append('%s at 0x%s: %s %s' % (func[1], m[1], mnemonic, operands))
+        if mnemonic == 'add' and inside(func[0]):
+            r = re.fullmatch(r'(r\d+), pc', operands.split(';')[0].strip())
+            if not r:
+                continue
+            for j in range(i - 1, max(i - 16, 0), -1):
+                lit = re.search(r'ldr(?:\.w)?\s+%s, \[pc, #\d+\]\s+@ \(([0-9a-f]+)' % r[1], lines[j])
+                if lit:
+                    value = words.get(int(lit[1], 16))
+                    target = (int(m[1], 16) + 4 + value) & 0xFFFFFFFF if value is not None else None
+                    if target is None or not inside(target):
+                        data_refs.append(dict(function=func[1], at=hex(int(m[1], 16)),
+                                              target=hex(target) if target is not None else None,
+                                              allowed=func[1] in allowed))
+                    break
+    bad = [r for r in data_refs if not r['allowed']]
+    if bad:
+        raise ValueError('heap-image code reads data outside the image: %s' % bad)
+    if fpu:
+        raise ValueError('VFP/NEON instructions: %s' % fpu[:8])
+    return dict(image_ranges=[[hex(s), hex(e)] for s, e in ranges], out_of_image_data=data_refs, fpu_instructions=0)
+
+
 def target_header(image):
     """Generate checks and bindings for the single supported custom DISP path."""
     profile = json.loads((HERE / 'custom_disp/platform.json').read_text(encoding='ascii'))
@@ -267,6 +337,10 @@ def main():
     elf = out / 'obj/main.elf'
     subprocess.run([sys.executable, str(sdk / 'tools/imgcheck.py'), str(elf)], check=True)
     branches = retained_branch_checks(elf)
+    image_checks = image_data_and_fpu_checks(elf, out / 'obj/main.map', definitions)
+    for ref in image_checks['out_of_image_data']:
+        print('note: %s reads %s outside the heap image (%s)' % (ref['function'], ref['target'],
+              'install time only' if ref['function'] in INSTALL_ONLY_DATA else 'known, fixed by -DLOAD_CLIP_FIX'))
     subprocess.run([sys.executable, str(sdk / 'tools/z5pack.py'), 'check', str(args.output)], check=True)
 
     # Compile-time layout checks: the firmware reads vui_fn at +4, and the

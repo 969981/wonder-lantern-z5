@@ -1793,6 +1793,9 @@ IMG_FN static void hub_labels(cm_t *c)
 #include "b5_ramdump.inc"     /* B5 readout: 16 MiB RAM image to A:\Z5LOG\RAMDn.BIN after each saved record */
 #endif
 #endif
+#ifdef B21_PROBE
+#include "b21_probe.inc"      /* B21 readout: CPU / cache / timer / FPU ID and micro-benchmarks -> DIAG 0x37D40 */
+#endif
 #include "burst_speed.inc"  /* image code: must stay before Z5_IMAGE_END */
 #include "vui_card.inc"   /* research/vertical-ui/vui_card.inc in the development tree */
 
