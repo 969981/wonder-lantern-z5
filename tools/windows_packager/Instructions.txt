@@ -3,6 +3,7 @@ Z5 Extensions instructions
 Camera: Nikon Z 5, firmware C 1.50.
 This project is not affiliated with Nikon. Flashing modified firmware can damage the camera. Read these instructions completely and decide for yourself whether to go ahead.
 
+B47 (firmware B47 + module B46): the features now load with two cards, slow cards or quick power cycles (My Menu showed X3 A1) and appear sooner at power-on; clearer battery-percent digits; changing the shutter-sound type or volume no longer reads freed memory; 1.WAV is read in the background at power-on so slow cards no longer hang the boot; the firmware adds experimental USB direct-link operations (no computer tool is included; connect the camera only to computers you trust). Tested on the author's camera as this combination.
 B18: photo aspect now uses native live view (4:3, 2.33:1 and the new 5:4): the monitor and the viewfinder show the stock black frame, the picture is not distorted, the old software mask's empty boxes and flicker are gone, and Custom DISP is not needed. Since A91 NEF files keep the stock RAW size (Lightroom opens them); since A81: Bulb series with shot count and interval, separate electronic / mechanical shutter-sound switches, and menus that follow the camera language (English or Simplified Chinese). Tested on the author's camera (the effect of the faster photo listing over USB is not verified; live view over HDMI not tested). This program is a standalone Windows program; Python does not need to be installed.
 Photo aspect: Photo shooting menu -> Photo aspect, choose Off / 4:3 / 5:4 / 2.33:1; the image area must be FX. After leaving the menu the stock black frame appears in about 1-2 seconds; it is also restored at power-on.
 [Known issue] With NEF only, the first zoom in the instant review is sometimes black or garbled; pressing zoom again works.
@@ -23,8 +24,8 @@ card\Z5LOG\DIAG01-20.BIN     20 empty test-record files, keep them
 
 2. Update the firmware (once, done by you on the camera)
 
-B18 needs new firmware (SHA-256 starting with b1f8cdc9). Coming from any older version you must update once, including from the A91 firmware (starting with 1f838b83).
-If the camera already has the b1f8cdc9 firmware, skip this section.
+B47 needs new firmware (SHA-256 starting with 86b43103). Coming from any older version you must update once, including from the B18 firmware (starting with b1f8cdc9).
+If the camera already has the 86b43103 firmware, skip this section.
 First back up Z5APP.BIN and SHUTTER/MENU.DAT from the card. When upgrading, replace Z5APP.BIN in the card root and keep your settings and sounds.
 
 1. Make sure the battery is well charged; put EG165050.BIN in the root of the card, and only this update file in the root.

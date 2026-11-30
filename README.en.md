@@ -19,7 +19,7 @@ This project is not affiliated with, authorised by, or supported by Nikon. **Fla
 | Portrait UI (test) | Shooting display, i menu and setting pages turn upright when the camera is held vertically | Author's camera, still in testing |
 | Portrait touch (test) | Touch follows the portrait layout, including strip dragging; can be turned off | Author: "mostly usable" |
 | Focal length | Shown for every CPU lens (stock: power-zoom lenses only); can be turned off | Yes |
-| Battery percent | Remaining charge shown in the battery icon; can be turned off | Yes |
+| Battery percent | Remaining charge shown in the battery icon; can be turned off. From B19 the digits and % use Noto Sans glyphs instead of the blocky digits | Yes (font: B19/B20 on camera) |
 | Extensions menu | All switches in one row, "Extensions", at the end of the Setup menu | Yes |
 | Custom DISP | Per-page level, histogram and details with separate LCD and EVF page memory | User reported A39 worked; A52 tested on the author's camera |
 | Timed Bulb | Set hours, minutes, seconds, shot count and interval in the photo shooting menu. Start exits the menu and begins exposure about 1.5 seconds later. How it works and the measured data: [docs/TIMED_BULB.md](docs/TIMED_BULB.md) (Chinese) | **Tested on the author's camera** (series: A55) |
@@ -28,11 +28,15 @@ This project is not affiliated with, authorised by, or supported by Nikon. **Fla
 | Lightroom grain inside the NEF | With "NEF write: On" the camera writes matching Lightroom grain into the NEF's own XMP; with Lightroom's raw default set to "Camera Settings" it applies on import, no sidecar files | **Tested on the author's camera** (Lightroom Classic 13.2) |
 | Faster photo listing over USB | Speeds up listing photos on a computer over USB (port of Z30 mtp-fast); on whenever the card module is installed | Ran on the author's camera, **effect not verified** |
 | Test records | One-press record of a problem (`Z5LOG` folder) for feedback | Yes |
+| Loading with two / slow cards | The features now load with two cards, slow cards or quick power cycles (before, a boot past 6 s gave up and My Menu showed `X3 A1`); the boot loader now retries every 100 ms up to 40 times, so the features appear sooner with two cards | **Tested on the author's camera** (B46 module + B47 firmware) |
+| USB direct link (experimental) | The firmware adds PTP vendor operations 0x9FF0..0x9FF7: over USB a computer can read allow-listed camera memory ranges and read/write card files such as `Z5APP.BIN` (the author uses it to update the module without removing the card). No computer-side tool ships with this release; see [docs/PTP_USB.md](docs/PTP_USB.md) (Chinese) | **Tested on the author's camera** (B45/B47) |
 | Burst speed-up (test) | Mechanical 233 → ~195 ms/frame (camera-tested with FX and DX lenses). **Silent: no clear gain yet** (~380 ms/frame vs 400 stock; under investigation). **AF-S only: in AF-C focus also stays at the first frame, not for tracking.** Setup menu row "连拍提速" below the extension row, two switches (mechanical / electronic; from A50 off at every power-on, turning them on lasts until power-off). While on, "view all in continuous mode" cannot show live view during a burst. See [docs/BURST_SPEED.md](docs/BURST_SPEED.md) (Chinese) | Older upstream build: mechanical tested, silent ineffective; this combination awaits camera testing |
 
 The new features have not been checked separately in the viewfinder or in movie mode, and restoring stock behaviour by removing the card has not been rechecked on the latest build. See [PLAN.md](PLAN.md) for completed and future work and [docs/PROGRESS.md](docs/PROGRESS.md) for development notes (both in Chinese).
 
-**Current version B18**: photo aspect now uses native live view (4:3, 2.33:1 and the new 5:4). The camera's own live-view pipeline crops the picture and the camera draws the black frame, so **the old software mask's empty boxes after a shot and its flicker are gone**. 5:4 uses the 5:4 preview sizes and black frame that Nikon left in the stock firmware. The full story of how the mask problem was solved is in [docs/PHOTO_ASPECT.md](docs/PHOTO_ASPECT.md) (Chinese). Since A91 NEF files keep the stock RAW size (Lightroom opens them) and the installer needs no Python and comes in English; since A81: Bulb series with shot count and interval, separate electronic/mechanical shutter-sound switches and menus that follow the camera language. Tested on the author's camera (the USB listing speed-up's effect is still not verified; live view over HDMI not tested).
+**Current version B47** (firmware B47 + card module B46, the combination tested on the author's camera): on top of B18 it fixes the features not loading with two cards, slow cards or quick power cycles (`X3 A1`) and retries the boot load faster; the battery percent uses clearer digits; changing the shutter-sound type or volume no longer reads freed memory (B20); 1.WAV is read in the background at power-on so slow cards no longer hang the boot (B27); the firmware adds experimental USB direct-link operations (see the table).
+
+**B18**: photo aspect now uses native live view (4:3, 2.33:1 and the new 5:4). The camera's own live-view pipeline crops the picture and the camera draws the black frame, so **the old software mask's empty boxes after a shot and its flicker are gone**. 5:4 uses the 5:4 preview sizes and black frame that Nikon left in the stock firmware. The full story of how the mask problem was solved is in [docs/PHOTO_ASPECT.md](docs/PHOTO_ASPECT.md) (Chinese). Since A91 NEF files keep the stock RAW size (Lightroom opens them) and the installer needs no Python and comes in English; since A81: Bulb series with shot count and interval, separate electronic/mechanical shutter-sound switches and menus that follow the camera language. Tested on the author's camera (the USB listing speed-up's effect is still not verified; live view over HDMI not tested).
 
 **Known photo-aspect issues** (the recorded photo is not affected): with NEF only, the first zoom in the instant review is sometimes black or garbled (pressing zoom again works); at 2.33:1 the small navigator window in zoomed playback is slightly distorted; playback zoom works only for photos in the currently selected aspect. See [docs/PHOTO_ASPECT.md](docs/PHOTO_ASPECT.md) (Chinese). Please avoid high-speed bursts with film grain on.
 
@@ -42,11 +46,11 @@ The user reported that A39 worked in camera testing. Individual display scenario
 
 ## Windows tool (no installation)
 
-Download `Z5Extensions-EN.exe` (English) or `Z5Extensions.exe` (Chinese) from the [B18 release](https://github.com/WonderLantern/wonder-lantern-z5/releases/tag/b18-20261127). It generates the B18 firmware and card files from the official C 1.50 file. It is a standalone Windows program: Python does not need to be installed. These two programs are the only downloads: separate module files and update bundles are no longer provided. To update, download the new exe. The English program writes English instructions and an English shutter sound converter into the output. If the decoder download fails (for example behind a GitHub accelerator, a proxy or antivirus HTTPS scanning), the program shows a link: download the decoder archive in a browser and choose it in the program; every file is still checked against its fixed SHA-256.
+Download `Z5Extensions-EN.exe` (English) or `Z5Extensions.exe` (Chinese) from the [B47 release](https://github.com/WonderLantern/wonder-lantern-z5/releases/tag/b47-20261130). It generates the B47 firmware and card files from the official C 1.50 file. It is a standalone Windows program: Python does not need to be installed. These two programs are the only downloads: separate module files and update bundles are no longer provided. To update, download the new exe. The English program writes English instructions and an English shutter sound converter into the output. If the decoder download fails (for example behind a GitHub accelerator, a proxy or antivirus HTTPS scanning), the program shows a link: download the decoder archive in a browser and choose it in the program; every file is still checked against its fixed SHA-256.
 
 ## Usage
 
-**B18 needs new firmware** (entries for native live view and the 5:4 previews). Coming from any older version, including the A91 firmware (SHA-256 starting `1f838b83`), flash it once as below and replace Z5APP.BIN on the card as well. Back up Z5APP.BIN and SHUTTER/MENU.DAT first; keep your MENU.DAT to keep your settings.
+**B47 needs new firmware** (boot-load retry and USB direct-link operations). Coming from any older version, including the B18 firmware (SHA-256 starting `b1f8cdc9`), flash it once as below and replace Z5APP.BIN on the card as well. Back up Z5APP.BIN and SHUTTER/MENU.DAT first; keep your MENU.DAT to keep your settings.
 
 ### 1. Prepare
 
@@ -72,7 +76,7 @@ output/card/SHUTTER/1-5.WAV      default test sounds (five)
 output/card/Z5LOG/DIAG01-20.BIN  20 empty test-record files
 ```
 
-The SHA-256 of `EG165050.BIN` should be `b1f8cdc9ae599c63f4da9cf0e32cec1ab5790ed129f518774d235a25c730384c` (A52 firmware + photo aspect and native live-view entries); `card/Z5APP.BIN` should be `eb0d323d66fd812af1c7762703da5066c9d677762ca025699d914401c10cda75`. Do not redistribute this file.
+The SHA-256 of `EG165050.BIN` should be `86b43103b24c3df9c43bfc73e46d0ee483c91adf48197c504fb3457220721852` (B18 firmware + USB direct-link operations + boot-load retry 100 ms x 40); `card/Z5APP.BIN` should be `b6dd42eddecc178ddd516568a846214c35c8af07d4ce2d1f5c38976d295f2a64`. Do not redistribute this file.
 
 ### 3. Flash (once)
 

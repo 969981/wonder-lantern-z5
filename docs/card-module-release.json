@@ -3,8 +3,8 @@
   "dynamic_tests_run": false,
   "firmware_modified": false,
   "upstream_commit": "b8ffd1c",
-  "release_firmware_sha256": "b1f8cdc9ae599c63f4da9cf0e32cec1ab5790ed129f518774d235a25c730384c",
-  "variant": "B18-native-liveview-aspect",
+  "release_firmware_sha256": "86b43103b24c3df9c43bfc73e46d0ee483c91adf48197c504fb3457220721852",
+  "variant": "B46-start-window-60s (B18 + B19 battery font + B20 clip fix + B27 async 1.WAV)",
   "compiler_definitions": [
     "-DVUI_DIAG_FOCUS",
     "-DBULB_MENU",
@@ -27,7 +27,10 @@
     "-DA83_TRACE",
     "-DA84_FW",
     "-DA43_MASK_COLOR=0xB3000000u",
-    "-DB1_LVWIN"
+    "-DB1_LVWIN",
+    "-DBAT_FONT2",
+    "-DLOAD_CLIP_FIX",
+    "-DASYNC_CLIP_LOAD"
   ],
   "compatibility": {
     "firmware_group": 108,

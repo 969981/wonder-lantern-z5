@@ -137,3 +137,19 @@ GCC 13.3.1 结果 `eb0d323d66fd812af1c7762703da5066c9d677762ca025699d914401c10cd
 - `B1_LVWIN`、`B6_LVSNAP` 和 `B2_LVSZ` 里的消息读数：只在“保存测试记录”时把取景状态写进记录，平时不写卡。发布的就是实机测试的这一版，所以保留了这些读数。
 - 配套固件 `b1f8cdc9ae599c63f4da9cf0e32cec1ab5790ed129f518774d235a25c730384c`，构建与检查见 `src/firmware_hooks/z5_aspect43_b18m_fw.py`。
 - 不加这三个开关构建，结果仍与 A91 `1176e275` 逐字节相同。
+
+## B46：电量字体、音量修复、后台读 1.WAV、开机窗口 60 秒（发布版，配 B47 固件）
+
+B18 的 `Z5_EXTRA` 再加 `-DBAT_FONT2 -DLOAD_CLIP_FIX -DASYNC_CLIP_LOAD`；`CM_START_WINDOW_MS` 的默认值已改为 60000（源码默认，不需要另加开关），即：
+
+```sh
+Z5_EXTRA='-DB6_LVSNAP -DB2_LVSZ -DJPEG_LOG -DBURST_EXTRA_BITS=0x60u -DJPEG_A42 -DJPEG_A43=1 -DJPEG_A44 -DJPEG_A45 -DSETUP_SAVE_REOPEN -DLIGHTROOM_GRAIN -DA48_CRD -DJPEG_A50 -DBURST_BOOT_OFF -DA51_KERNEL2 -DFONT_EXT -DASPECT43_FX -DA83_TRACE -DA84_FW -DA43_MASK_COLOR=0xB3000000u -DB1_LVWIN -DBAT_FONT2 -DLOAD_CLIP_FIX -DASYNC_CLIP_LOAD' python src/card_module/build.py --sdk third_party/z5mod-sdk/sdk --firmware /path/to/current-main.BIN --legacy-firmware /path/to/legacy-main.BIN -o build/b46/Z5APP.BIN
+```
+
+GCC 13.3.1 结果 `b6dd42eddecc178ddd516568a846214c35c8af07d4ce2d1f5c38976d295f2a64`（109,504 字节），与作者实机测试的 B46 逐字节相同；`research/imgscan` 的 rodata 表扫描通过。
+
+- `BAT_FONT2`（B19）：电量百分比的数字和 % 用 Noto Sans 字形（`bat_font.inc`）。
+- `LOAD_CLIP_FIX`（B20）：音量→增益不再生成镜像外的 `.rodata` 跳转表，修复运行中改音效类型或音量时读取已释放内存。
+- `ASYNC_CLIP_LOAD`（B27）：开机时 1.WAV 由后台 `burst_task` 读取，避免慢卡开机卡住。
+- `CM_START_WINDOW_MS` 6000→60000：双卡、慢卡或快速开关机时开机超过 6 秒也能加载（以前模块自己放弃，显示 `X3 A1`）。
+- 配套固件 B47 `86b43103b24c3df9c43bfc73e46d0ee483c91adf48197c504fb3457220721852` = B18 + USB 直连命令 + 加载重试 100 ms×40，见 [PTP_USB.md](PTP_USB.md)。

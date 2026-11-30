@@ -234,7 +234,7 @@ typedef struct {
 #define PAGE_MENU     0xC182DC14u      /* APPMENU, emulator-observed              */
 #define CM_MS_CLOCK   0xC18EB388u      /* firmware ms since this power-up         */
 #ifndef CM_START_WINDOW_MS
-#define CM_START_WINDOW_MS 6000u       /* camera boot runs came at 1.2-1.4 s      */
+#define CM_START_WINDOW_MS 60000u      /* boot runs come at 1.2-1.4 s; slow cards / quick power cycles went past 6 s ("X3 A1", 2026-11-29) */
 #endif
 #define PH_CFG        1u               /* first-run progress, shown as P<n>       */
 #define PH_DUAL       2u

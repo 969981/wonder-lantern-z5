@@ -17,6 +17,7 @@ Running `patch.py` downloads z5mod's decoder files, including its XOR mask, into
 - **WonderLantern-z6** (https://github.com/WonderLantern/WonderLantern-z6): feature design for custom shutter sounds and framing guides was studied. No code from it is used.
 - **z7-qemu** (https://github.com/WonderLantern/z7-qemu, by R3tr0ooo and contributors), **z6-qemu** (https://github.com/WonderLantern/z6-qemu) and **z7ii-qemu** (https://github.com/nightglasses/z7ii-qemu): the separate z5-qemu emulator used during development derives from the first two and consulted the third. None of their code is in this repository.
 
+- **Noto Sans** (The Noto Project Authors, SIL OFL 1.1, same license text as licenses/OFL-Noto-CJK.txt): the digits and % of the battery percent (B19), rendered offline at 1 px into src/card_module/bat_font.inc.
 - **Noto Sans CJK SC** (Adobe / Google, SIL OFL 1.1, see licenses/OFL-Noto-CJK.txt): five glyphs the card module adds to the Simplified Chinese font at run time. The font-extension layout follows wonder-lantern-z30 `extend_font` (MIT).
 
 ## Test sounds
