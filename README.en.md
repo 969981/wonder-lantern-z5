@@ -1,5 +1,7 @@
 # Z5 Extensions
 
+> **Note: this project is paused and expected to resume in mid-to-late January 2027.** The current release is B47.
+
 [中文](README.md)
 
 Feature extensions for the Nikon Z 5, firmware C 1.50. **This repository contains no Nikon firmware.** You supply the official update file, and `patch.py` verifies it and builds the update on your own computer.
