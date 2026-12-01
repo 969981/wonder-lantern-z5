@@ -1,10 +1,10 @@
 {
-  "camera_verified": true,
+  "camera_verified": false,
   "dynamic_tests_run": false,
   "firmware_modified": false,
   "upstream_commit": "b8ffd1c",
   "release_firmware_sha256": "86b43103b24c3df9c43bfc73e46d0ee483c91adf48197c504fb3457220721852",
-  "variant": "B46-start-window-60s (B18 + B19 battery font + B20 clip fix + B27 async 1.WAV)",
+  "variant": "B50-wake-user (B46 + wake repaint waits for a real half-press, issue #14)",
   "compiler_definitions": [
     "-DVUI_DIAG_FOCUS",
     "-DBULB_MENU",
@@ -30,7 +30,8 @@
     "-DB1_LVWIN",
     "-DBAT_FONT2",
     "-DLOAD_CLIP_FIX",
-    "-DASYNC_CLIP_LOAD"
+    "-DASYNC_CLIP_LOAD",
+    "-DB50_WAKE_USER"
   ],
   "compatibility": {
     "firmware_group": 108,

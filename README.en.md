@@ -1,6 +1,6 @@
 # Z5 Extensions
 
-> **Note: this project is paused and expected to resume in mid-to-late January 2027.** The current release is B47.
+> **Note: this project is paused and expected to resume in mid-to-late January 2027.** The current release is B50 (**not yet tested on a camera; testing needed**).
 
 [中文](README.md)
 
@@ -36,7 +36,9 @@ This project is not affiliated with, authorised by, or supported by Nikon. **Fla
 
 The new features have not been checked separately in the viewfinder or in movie mode, and restoring stock behaviour by removing the card has not been rechecked on the latest build. See [PLAN.md](PLAN.md) for completed and future work and [docs/PROGRESS.md](docs/PROGRESS.md) for development notes (both in Chinese).
 
-**Current version B47** (firmware B47 + card module B46, the combination tested on the author's camera): on top of B18 it fixes the features not loading with two cards, slow cards or quick power cycles (`X3 A1`) and retries the boot load faster; the battery percent uses clearer digits; changing the shutter-sound type or volume no longer reads freed memory (B20); 1.WAV is read in the background at power-on so slow cards no longer hang the boot (B27); the firmware adds experimental USB direct-link operations (see the table).
+**Current version B50** (firmware B47 + card module B50): **not yet tested on a camera; testing needed** (the author's camera is being repaired). It fixes [#14](https://github.com/WonderLantern/wonder-lantern-z5/issues/14) on top of B47: with Portrait UI on, the screen dimmed, woke up again and never went to standby. The portrait wake repaint presses the shutter halfway for a moment and took the dimming before standby for a wake; B50 now waits for a real half-press after a pause before it repaints. This should fix it in theory; please test and report. Until it is confirmed, turning Portrait UI off also avoids the problem.
+
+**B47** (firmware B47 + card module B46, the combination tested on the author's camera): on top of B18 it fixes the features not loading with two cards, slow cards or quick power cycles (`X3 A1`) and retries the boot load faster; the battery percent uses clearer digits; changing the shutter-sound type or volume no longer reads freed memory (B20); 1.WAV is read in the background at power-on so slow cards no longer hang the boot (B27); the firmware adds experimental USB direct-link operations (see the table).
 
 **B18**: photo aspect now uses native live view (4:3, 2.33:1 and the new 5:4). The camera's own live-view pipeline crops the picture and the camera draws the black frame, so **the old software mask's empty boxes after a shot and its flicker are gone**. 5:4 uses the 5:4 preview sizes and black frame that Nikon left in the stock firmware. The full story of how the mask problem was solved is in [docs/PHOTO_ASPECT.md](docs/PHOTO_ASPECT.md) (Chinese). Since A91 NEF files keep the stock RAW size (Lightroom opens them) and the installer needs no Python and comes in English; since A81: Bulb series with shot count and interval, separate electronic/mechanical shutter-sound switches and menus that follow the camera language. Tested on the author's camera (the USB listing speed-up's effect is still not verified; live view over HDMI not tested).
 
@@ -48,7 +50,7 @@ The user reported that A39 worked in camera testing. Individual display scenario
 
 ## Windows tool (no installation)
 
-Download `Z5Extensions-EN.exe` (English) or `Z5Extensions.exe` (Chinese) from the [B47 release](https://github.com/WonderLantern/wonder-lantern-z5/releases/tag/b47-20261130). It generates the B47 firmware and card files from the official C 1.50 file. It is a standalone Windows program: Python does not need to be installed. These two programs are the only downloads: separate module files and update bundles are no longer provided. To update, download the new exe. The English program writes English instructions and an English shutter sound converter into the output. If the decoder download fails (for example behind a GitHub accelerator, a proxy or antivirus HTTPS scanning), the program shows a link: download the decoder archive in a browser and choose it in the program; every file is still checked against its fixed SHA-256.
+Download `Z5Extensions-EN.exe` (English) or `Z5Extensions.exe` (Chinese) from the [B50 release](https://github.com/WonderLantern/wonder-lantern-z5/releases/tag/b50-20261201). It generates the B47 firmware and the B50 card module and card files from the official C 1.50 file. It is a standalone Windows program: Python does not need to be installed. These two programs are the only downloads: separate module files and update bundles are no longer provided. To update, download the new exe. The English program writes English instructions and an English shutter sound converter into the output. If the decoder download fails (for example behind a GitHub accelerator, a proxy or antivirus HTTPS scanning), the program shows a link: download the decoder archive in a browser and choose it in the program; every file is still checked against its fixed SHA-256.
 
 ## Usage
 
@@ -78,7 +80,7 @@ output/card/SHUTTER/1-5.WAV      default test sounds (five)
 output/card/Z5LOG/DIAG01-20.BIN  20 empty test-record files
 ```
 
-The SHA-256 of `EG165050.BIN` should be `86b43103b24c3df9c43bfc73e46d0ee483c91adf48197c504fb3457220721852` (B18 firmware + USB direct-link operations + boot-load retry 100 ms x 40); `card/Z5APP.BIN` should be `b6dd42eddecc178ddd516568a846214c35c8af07d4ce2d1f5c38976d295f2a64`. Do not redistribute this file.
+The SHA-256 of `EG165050.BIN` should be `86b43103b24c3df9c43bfc73e46d0ee483c91adf48197c504fb3457220721852` (B18 firmware + USB direct-link operations + boot-load retry 100 ms x 40); `card/Z5APP.BIN` should be `dcae74c851e78a48993198983d6e8f543e9c3abb8514aa7c52ac5669ba62d268` (B50, not yet tested on a camera). Do not redistribute this file.
 
 ### 3. Flash (once)
 
