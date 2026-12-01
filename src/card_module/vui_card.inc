@@ -1925,11 +1925,22 @@ IMG_FN static void vui_hook(u32 kind, u32 *r)
     {   /* group 116: nothing drawn for 2 s (screen off, standby): repaint the shooting page once it draws again */
         u32 ms = *(volatile u32 *)CM_MS_CLOCK;
         u32 set = 0u;
+#ifdef B50_WAKE_USER
+        /* B50 (issue #14): the stock dims the screen before standby and draws again after a quiet spell; the wake
+         * repaint presses the shutter halfway, which the camera takes as the user acting, so the screen woke up
+         * again and never reached standby. After a quiet spell the repaint now waits for a real half-press
+         * (vui_wk_two = 2 until then); the power-up repaint below is unchanged. */
+        if (c->vui_wk_ms && ms - c->vui_wk_ms >= 2000u) { c->vui_wk_due = (ms + 600u) | 1u; set = 1u; c->vui_wk_st += 1u; c->vui_wk_two = 2u; }
+#else
         if (c->vui_wk_ms && ms - c->vui_wk_ms >= 2000u) { c->vui_wk_due = (ms + 600u) | 1u; set = 1u; c->vui_wk_st += 1u; c->vui_wk_two = 1u; }
+#endif
         else if (!c->vui_wk_ms) { c->vui_wk_due = (ms + 1500u) | 1u; set = 1u; c->vui_wk_st += 1u; c->vui_wk_two = 1u; }   /* group 117: start-up and wake (record 01) */
         if (set) c->vui_wk_t0 = ms;
         c->vui_wk_ms = ms | 1u;
         (void)set;
+#ifdef B50_WAKE_USER
+        if (kind == VUI_K_KEY && r[0] == 0x13u && !c->vui_half && c->vui_wk_two == 2u) c->vui_wk_two = 1u;   /* a real half-press */
+#endif
         if (kind == VUI_K_KEY && r[0] && r[0] != 0x13u) {   /* the user acts */
             if (c->vui_wk_due) c->vui_wk_st += 1u << 16;
             c->vui_wk_due = 0u; c->vui_wk_two = 0u; c->vui_wk_key = ms | 1u;
@@ -2145,6 +2156,9 @@ IMG_FN static void vui_hook(u32 kind, u32 *r)
     if (app == 3u && ui == 0u && !sub) vui_mtd(c, kind, r);
     if (c->vui_wk_due && kind == VUI_K_CLEAR && app == 3u && ui == 0u && !sub &&
         (s32_v)(*(volatile u32 *)CM_MS_CLOCK - c->vui_wk_due) >= 0 &&
+#ifdef B50_WAKE_USER
+        c->vui_wk_two != 2u &&
+#endif
         (!c->vui_wk_key || *(volatile u32 *)CM_MS_CLOCK - c->vui_wk_key >= 1000u)) {   /* group 116; 117: no key for 1 s */
         c->vui_wk_due = 0u;
         if (c->vui_bat_seen && (s32_v)(c->vui_bat_seen - c->vui_wk_t0) >= 0) {   /* the battery is up: nothing to repaint */

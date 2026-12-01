@@ -357,7 +357,7 @@ typedef struct {
     u32 vui_wk_key;                 /* group 117: last key (not half-press) | 1 */
     u32 vui_cp[6], vui_cp_ok, vui_ps[2], vui_dr_n;   /* group 117/118: drag texture copies (origin, box x0|x1) x 3, last paste */
     u32 vui_wk_st;                  /* group 118: start-up/wake repaint: scheduled | run << 8 | key-cancelled << 16 | overdue << 24 */
-    u32 vui_wk_two;                 /* group 118: a second repaint is still to come after this one */
+    u32 vui_wk_two;                 /* group 118: a second repaint is still to come after this one; B50: 2 = after a quiet spell, waiting for a real half-press */
     u32 vui_wk_t0, vui_bat_seen;    /* group 118: when the repaint was scheduled; last battery icon call | 1 */
     int vui_t_bx, vui_t_by, vui_t_px;   /* group 112: setting-page touch: landscape point and portrait x at the press */
     u32 vui_t_fit;                      /* group 112: that press was on a fit (2/3) row */
