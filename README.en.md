@@ -2,7 +2,7 @@
 
 > The current release is **B52** (firmware B47 + card module B52, tested on the author's camera): adds a film date stamp and groups the Extensions menu.
 >
-> **Rescue (SAPP) is released separately.** A broken MAIN firmware can be repaired without opening the camera, and a "general recovery card" (Ca73) now restores the camera to stock C 1.50. Download and instructions: [WonderLantern/z5-sapp-rescue](https://github.com/WonderLantern/z5-sapp-rescue). It is independent of this project's firmware and card module; use it only when needed.
+> **Rescue (SAPP) is released separately.** A broken MAIN firmware can be repaired without opening the camera, and a "general recovery card" (Ca74) now restores the camera to stock C 1.50 and writes a rescue log to the card. Download and instructions: [WonderLantern/z5-sapp-rescue](https://github.com/WonderLantern/z5-sapp-rescue). It is independent of this project's firmware and card module; use it only when needed.
 
 [中文](README.md)
 
