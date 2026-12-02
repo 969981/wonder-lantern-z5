@@ -413,6 +413,12 @@ typedef struct {
     u32 custom_flags, custom_control, custom_hdr, custom_state;
     /* Burst speed-up (burst_speed.inc). Switches: D7 MENU.DAT word 2 bits 20/21 = mechanical/electronic off. */
     u8 burst_mech, burst_sil;      /* switches, default on */
+#ifdef B50_DATE_STAMP
+    u8 date_stamp_style;          /* existing alignment padding, initialized on boot */
+#endif
+#ifdef B51_GROUP_MENU
+    u8 date_stamp_drive;
+#endif
     u32 burst_removed, burst_tick;  /* holds this module took out of the blocking set; task passes */
     u32 burst_viewall_off;          /* times "view all in continuous mode" was switched off */
     u32 burst_task_rc;              /* 0 or why the task did not start / stopped */
@@ -1159,6 +1165,11 @@ IMG_FN static u32 title_cb(u32 page, u32 a1, u32 a2, u32 a3)
 IMG_FN static void hub_labels(cm_t *c);
 IMG_FN static void burst_label(cm_t *c);     /* burst_speed.inc */
 IMG_FN static void hub_open(cm_t *c);
+#ifdef B51_GROUP_MENU
+IMG_FN static u32 __attribute__((noipa)) b51_portrait(u32, u32, u32, u32);
+IMG_FN static u32 __attribute__((noipa)) b51_display(u32, u32, u32, u32);
+IMG_FN static u32 __attribute__((noipa)) b51_film(u32, u32, u32, u32);
+#endif
 
 IMG_FN static void sub_title(cm_t *c, const u16 *hz, const char *en);
 #include "custom_disp_runtime.inc"
@@ -1359,7 +1370,11 @@ IMG_FN static u32 zebra_set(u32 on)
         fx_apply(c);
         zebra_label(c);
         save_cfg(c);
+#ifdef B51_GROUP_MENU
+        return b51_display(0u, 0u, 0u, 0u);
+#else
         hub_open(c);                           /* group 116: back to the hub */
+#endif
     }
     return 0;
 }
@@ -1417,7 +1432,11 @@ IMG_FN static u32 vui_set(u32 on)
         c->vui = on;
         vui_label(c);
         save_cfg(c);
+#ifdef B51_GROUP_MENU
+        return b51_portrait(0u, 0u, 0u, 0u);
+#else
         hub_open(c);                           /* group 116 */
+#endif
     }
     return 0;
 }
@@ -1475,7 +1494,11 @@ IMG_FN static u32 focal_set(u32 on)
         c->focal_on = on;
         focal_label(c);
         save_cfg(c);
+#ifdef B51_GROUP_MENU
+        return b51_display(0u, 0u, 0u, 0u);
+#else
         hub_open(c);                           /* group 116 */
+#endif
     }
     return 0;
 }
@@ -1712,7 +1735,11 @@ IMG_FN static u32 bat_set(u32 on)
         c->vui_bat_k = 0u;                     /* the stock icon comes back on its next redraw */
         bat_label(c);
         save_cfg(c);
+#ifdef B51_GROUP_MENU
+        return b51_display(0u, 0u, 0u, 0u);
+#else
         hub_open(c);
+#endif
     }
     return 0;
 }
@@ -1778,7 +1805,11 @@ IMG_FN static u32 touch_set(u32 on)
         c->touch_on = on;
         touch_label(c);
         save_cfg(c);
+#ifdef B51_GROUP_MENU
+        return b51_portrait(0u, 0u, 0u, 0u);
+#else
         hub_open(c);
+#endif
     }
     return 0;
 }
@@ -1805,6 +1836,9 @@ IMG_FN static u32 sound_entry_ok(u32 a0, u32 a1, u32 a2, u32 a3)
 #endif
 #ifdef JPEG_A44
 #include "a44_menu.inc"
+#endif
+#ifdef B51_GROUP_MENU
+#include "b51_menu.inc"
 #endif
 #ifdef BOOT_ANIM_MENU
 IMG_FN static void boot_anim_label(cm_t *c)
@@ -1863,6 +1897,9 @@ IMG_FN static void hub_labels(cm_t *c)
     if (c->touch_hdr) touch_label(c);          /* group 119 */
 #ifdef JPEG_A44
     a44_label(c);
+#endif
+#ifdef B51_GROUP_MENU
+    b51_labels(c);
 #endif
     if (c->burst_row) burst_label(c);          /* burst speed-up setup row */
 #ifdef BOOT_ANIM_MENU
@@ -2247,10 +2284,16 @@ static u32 install_touch_page(cm_t *c, u32 *title, u32 first_map)
 #ifdef JPEG_A44
 #include "a44_menu_install.inc"
 #endif
+#ifdef B51_GROUP_MENU
+#include "b51_menu_install.inc"
+#endif
 
 /* Group 116: the hub view: one row per feature, each opening its view. Rows shaped like the owned page's. */
 static u32 install_hub(cm_t *c, u32 *title, u32 first_map)
 {
+#ifdef B51_GROUP_MENU
+    if (install_b51_menu(c, title, first_map)) return 1u;
+#endif
     const u32 *th = (const u32 *)TEMPLATE_HDR;
     u32 slots[8], ids[8], fns[8], n = 0, k;
     slots[n] = SLOT_SOUND; ids[n] = ID_SOUND; fns[n++] = img_addr(c, sound_entry_ok);
@@ -2651,6 +2694,28 @@ static void hook_release(cm_t *c)
     }
 }
 
+#if defined(B50_DATE_STAMP) && !defined(B51_GROUP_MENU)
+static u32 stamp_load_config(const char *path)
+{
+    u32 file[16], length = 0u, style = 0u;
+    u8 data[5];
+    zero_words(file, 16u);
+    FW(bind_fn, FW_BIND)(file, path);
+    if ((u32)FW(open_fn, FW_OPEN)(file, 0u, 0u) != FS_OPEN_OK) return 0u;
+    if (FW(seek_fn, FW_SEEK)(file[2], 0u, 2u, &length) == 1 && length >= 3u &&
+        length <= sizeof(data) && FW(readat_fn, FW_READAT)(file, data, 0u, length) == 1 &&
+        (length == 3u || (length == 4u && data[3] == '\n') ||
+         (length == 5u && data[3] == '\r' && data[4] == '\n')) &&
+        data[0] >= '1' && data[0] <= '5' && data[1] >= '0' && data[1] <= '3' &&
+        (data[2] == '0' || data[2] == '1')) {
+        style = (u32)(data[0] - '0') | ((u32)(data[1] - '0') << 3) |
+            ((u32)(data[2] - '0') << 5);
+    }
+    FW(close_fn, FW_CLOSE)(file);
+    return style;
+}
+#endif
+
 static void first_run(cm_t *c)
 {
     u32 cur = *(volatile u32 *)SLOT_C;
@@ -2664,6 +2729,27 @@ static void first_run(cm_t *c)
 #endif
     cfg_defaults(c);
     cfg_load(c); /* Later GUI callbacks retry with elapsed time, not a tight loop. */
+#ifdef B51_GROUP_MENU
+    c->date_stamp_drive = 'A';
+    u32 stamp = b51_read_stamp("A:\\SHUTTER\\Z5STAMP.CFG");
+    if (!stamp) {
+        stamp = b51_read_stamp("B:\\SHUTTER\\Z5STAMP.CFG");
+        if (stamp) c->date_stamp_drive = 'B';
+    }
+    if (!stamp) {
+        stamp = b51_read_stamp("A:\\Z5STAMP.CFG");
+        if (!stamp) {
+            stamp = b51_read_stamp("B:\\Z5STAMP.CFG");
+            if (stamp) c->date_stamp_drive = 'B';
+        }
+    }
+    c->date_stamp_style = stamp ? (u8)stamp : (2u | STAMP_DISABLED);
+#elif defined(B50_DATE_STAMP)
+    c->date_stamp_style = stamp_load_config("A:\\SHUTTER\\Z5STAMP.CFG");
+    if (!c->date_stamp_style) c->date_stamp_style = stamp_load_config("B:\\SHUTTER\\Z5STAMP.CFG");
+    if (!c->date_stamp_style) c->date_stamp_style = stamp_load_config("A:\\Z5STAMP.CFG");
+    if (!c->date_stamp_style) c->date_stamp_style = stamp_load_config("B:\\Z5STAMP.CFG");
+#endif
     c->boot_hook = cur >= CODE_LO && cur < CODE_HI;
     c->phase = PH_DUAL;
     enable_dual_display(c);

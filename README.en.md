@@ -1,8 +1,8 @@
 # Z5 Extensions
 
-> The current release is B50 (**not yet tested on a camera; testing needed**).
+> The current release is **B52** (firmware B47 + card module B52, tested on the author's camera): adds a film date stamp and groups the Extensions menu.
 >
-> **New finding: a broken MAIN firmware can be repaired without opening the camera.** The author bricked a Z 5 on purpose by erasing the start of MAIN and wrote it back through the boot loader's card-loaded program path (SAPP); the camera works again. The key: switch OFF, rescue card in, **hold OK + MENU + zoom-in, then insert the battery**. Research, sources and lessons: [WonderLantern/z5-sapp-rescue](https://github.com/WonderLantern/z5-sapp-rescue).
+> **Rescue (SAPP) is released separately.** A broken MAIN firmware can be repaired without opening the camera, and a "general recovery card" (Ca73) now restores the camera to stock C 1.50. Download and instructions: [WonderLantern/z5-sapp-rescue](https://github.com/WonderLantern/z5-sapp-rescue). It is independent of this project's firmware and card module; use it only when needed.
 
 [中文](README.md)
 
@@ -24,11 +24,12 @@ This project is not affiliated with, authorised by, or supported by Nikon. **Fla
 | Portrait touch (test) | Touch follows the portrait layout, including strip dragging; can be turned off | Author: "mostly usable" |
 | Focal length | Shown for every CPU lens (stock: power-zoom lenses only); can be turned off | Yes |
 | Battery percent | Remaining charge shown in the battery icon; can be turned off. From B19 the digits and % use Noto Sans glyphs instead of the blocky digits | Yes (font: B19/B20 on camera) |
-| Extensions menu | All switches in one row, "Extensions", at the end of the Setup menu | Yes |
+| Extensions menu | All switches in one row, "Extensions", at the end of the Setup menu; since B51 grouped into Portrait, Display and Film | Yes (B52) |
 | Custom DISP | Per-page level, histogram and details with separate LCD and EVF page memory | User reported A39 worked; A52 tested on the author's camera |
 | Timed Bulb | Set hours, minutes, seconds, shot count and interval in the photo shooting menu. Start exits the menu and begins exposure about 1.5 seconds later. How it works and the measured data: [docs/TIMED_BULB.md](docs/TIMED_BULB.md) (Chinese) | **Tested on the author's camera** (series: A55) |
 | Photo aspect | 4:3, 5:4 or 2.33:1 in the photo shooting menu; JPG and NEF are recorded in that shape. **From B18 the live view is cropped natively by the camera**: the monitor and the viewfinder show the stock black frame, the picture is not distorted, there is no software mask any more and Custom DISP is not needed; the change applies by itself after leaving the menu and at power-on. NEF-only shots also play back and zoom in the chosen shape. **Known issues:** with NEF only, the first zoom in the instant review is sometimes black or garbled; at 2.33:1 the small navigator window in zoomed playback is slightly distorted. See [docs/PHOTO_ASPECT.md](docs/PHOTO_ASPECT.md) (Chinese) | **Tested on the author's camera** (B18) |
 | Film grain FILM | FUJI400 / HP5, strength 1–6, on the JPG and the NEF's embedded preview; about 1.1 s per image. **Avoid high-speed bursts with grain on** (low-speed 3 fps ran 20+ frames without waiting; high speed waits 1–2 s after 4 frames). Implementation and parameters: [docs/FILM_GRAIN.md](docs/FILM_GRAIN.md) (Chinese) | **Tested on the author's camera** (A52) |
+| Film date stamp | Setup menu -> Extensions -> Film -> Date stamp: prints the shooting date in the lower right of JPEGs (upright, following the photo orientation). 5 formats (Y-M-D, Y-M-D h:m, M-D-Y, D-M-Y, D h:m), 4 colours (orange, red, yellow, white), optional glow; off by default. The JPEG of RAW+JPEG and the full-screen playback preview carry it too, for every photo aspect (4:3, 5:4, 2.33:1, ...); NEF raw data is unchanged. Settings live on the card in `SHUTTER\Z5STAMP.CFG` | **Tested on the author's camera** (B52) |
 | Lightroom grain inside the NEF | With "NEF write: On" the camera writes matching Lightroom grain into the NEF's own XMP; with Lightroom's raw default set to "Camera Settings" it applies on import, no sidecar files | **Tested on the author's camera** (Lightroom Classic 13.2) |
 | Faster photo listing over USB | Speeds up listing photos on a computer over USB (port of Z30 mtp-fast); on whenever the card module is installed | Ran on the author's camera, **effect not verified** |
 | Test records | One-press record of a problem (`Z5LOG` folder) for feedback | Yes |
@@ -38,7 +39,9 @@ This project is not affiliated with, authorised by, or supported by Nikon. **Fla
 
 The new features have not been checked separately in the viewfinder or in movie mode, and restoring stock behaviour by removing the card has not been rechecked on the latest build. See [PLAN.md](PLAN.md) for completed and future work and [docs/PROGRESS.md](docs/PROGRESS.md) for development notes (both in Chinese).
 
-**Current version B50** (firmware B47 + card module B50): **not yet tested on a camera; testing needed** (the author's camera has been repaired; testing is next). It fixes [#14](https://github.com/WonderLantern/wonder-lantern-z5/issues/14) on top of B47: with Portrait UI on, the screen dimmed, woke up again and never went to standby. The portrait wake repaint presses the shutter halfway for a moment and took the dimming before standby for a wake; B50 now waits for a real half-press after a pause before it repaints. This should fix it in theory; please test and report. Until it is confirmed, turning Portrait UI off also avoids the problem.
+**Current version B52** (firmware B47 + card module B52, tested on the author's camera): adds the film date stamp (see the table). B50 added the stamp, B51 grouped the Extensions menu and added the date page, B52 stamps the RAW+JPEG and full-screen playback previews for every photo aspect and moves the settings file into the `SHUTTER` folder (an old `Z5STAMP.CFG` in the card root is still read). The card module was tested on the author's camera with B49 firmware; B49 only adds the author's USB read operations to B47, and the module uses nothing that differs. The B50 standby fix (#14) is included and still not separately confirmed.
+
+**B50** (firmware B47 + card module B50): It fixes [#14](https://github.com/WonderLantern/wonder-lantern-z5/issues/14) on top of B47: with Portrait UI on, the screen dimmed, woke up again and never went to standby. The portrait wake repaint presses the shutter halfway for a moment and took the dimming before standby for a wake; B50 now waits for a real half-press after a pause before it repaints. This should fix it in theory; please test and report. Until it is confirmed, turning Portrait UI off also avoids the problem.
 
 **B47** (firmware B47 + card module B46, the combination tested on the author's camera): on top of B18 it fixes the features not loading with two cards, slow cards or quick power cycles (`X3 A1`) and retries the boot load faster; the battery percent uses clearer digits; changing the shutter-sound type or volume no longer reads freed memory (B20); 1.WAV is read in the background at power-on so slow cards no longer hang the boot (B27); the firmware adds experimental USB direct-link operations (see the table).
 
@@ -52,7 +55,7 @@ The user reported that A39 worked in camera testing. Individual display scenario
 
 ## Windows tool (no installation)
 
-Download `Z5Extensions-EN.exe` (English) or `Z5Extensions.exe` (Chinese) from the [B50 release](https://github.com/WonderLantern/wonder-lantern-z5/releases/tag/b50-20261201). It generates the B47 firmware and the B50 card module and card files from the official C 1.50 file. It is a standalone Windows program: Python does not need to be installed. These two programs are the only downloads: separate module files and update bundles are no longer provided. To update, download the new exe. The English program writes English instructions and an English shutter sound converter into the output. If the decoder download fails (for example behind a GitHub accelerator, a proxy or antivirus HTTPS scanning), the program shows a link: download the decoder archive in a browser and choose it in the program; every file is still checked against its fixed SHA-256.
+Download `Z5Extensions-EN.exe` (English) or `Z5Extensions.exe` (Chinese) from the [B52 release](https://github.com/WonderLantern/wonder-lantern-z5/releases/tag/b52-20261202). It generates the B47 firmware and the B52 card module and card files from the official C 1.50 file. It is a standalone Windows program: Python does not need to be installed. These two programs are the only downloads: separate module files and update bundles are no longer provided. To update, download the new exe. The English program writes English instructions and an English shutter sound converter into the output. If the decoder download fails (for example behind a GitHub accelerator, a proxy or antivirus HTTPS scanning), the program shows a link: download the decoder archive in a browser and choose it in the program; every file is still checked against its fixed SHA-256.
 
 ## Usage
 
@@ -82,7 +85,7 @@ output/card/SHUTTER/1-5.WAV      default test sounds (five)
 output/card/Z5LOG/DIAG01-20.BIN  20 empty test-record files
 ```
 
-The SHA-256 of `EG165050.BIN` should be `86b43103b24c3df9c43bfc73e46d0ee483c91adf48197c504fb3457220721852` (B18 firmware + USB direct-link operations + boot-load retry 100 ms x 40); `card/Z5APP.BIN` should be `dcae74c851e78a48993198983d6e8f543e9c3abb8514aa7c52ac5669ba62d268` (B50, not yet tested on a camera). Do not redistribute this file.
+The SHA-256 of `EG165050.BIN` should be `86b43103b24c3df9c43bfc73e46d0ee483c91adf48197c504fb3457220721852` (B18 firmware + USB direct-link operations + boot-load retry 100 ms x 40); `card/Z5APP.BIN` should be `a965f49477d8aaed2e7d62657961bd6391e1aa823d403b55cd85bbd6ca5f4d61` (B52). Do not redistribute this file.
 
 ### 3. Flash (once)
 

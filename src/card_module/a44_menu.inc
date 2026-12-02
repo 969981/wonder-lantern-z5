@@ -107,9 +107,13 @@ IMG_FN static u32 a44_entry(u32 a0, u32 a1, u32 a2, u32 a3)
 IMG_FN static u32 a44_return(u32 a0, u32 a1, u32 a2, u32 a3)
 {
     (void)a0; (void)a1; (void)a2; (void)a3;
+#ifdef B51_GROUP_MENU
+    return b51_film(0u, 0u, 0u, 0u);
+#else
     cm_t *c = cm_get();
     if (c) hub_open(c);
     return 0u;
+#endif
 }
 
 #ifdef LIGHTROOM_GRAIN
@@ -131,7 +135,11 @@ IMG_FN static u32 a44_select(u32 mode)
         A44_LOG(c)[A44_MODE] = mode;
         a44_label(c);
         save_cfg(c);
+#ifdef B51_GROUP_MENU
+        return b51_film(0u, 0u, 0u, 0u);
+#else
         hub_open(c);
+#endif
     }
     return 0u;
 }

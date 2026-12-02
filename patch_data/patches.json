@@ -4,7 +4,7 @@
  "stock_package_sha256": "efc0ce70dcafdd96c64e95d8d50f6b7f0509fc0c2840b28d12b6f9e4877ee776",
  "stock_main_sha256": "1d9742a951ea8a8ebe695fa9bb1f29a3be73e16dfe4a8372d997e903bbc58e98",
  "output_sha256": "86b43103b24c3df9c43bfc73e46d0ee483c91adf48197c504fb3457220721852",
- "card_module_sha256": "dcae74c851e78a48993198983d6e8f543e9c3abb8514aa7c52ac5669ba62d268",
+ "card_module_sha256": "a965f49477d8aaed2e7d62657961bd6391e1aa823d403b55cd85bbd6ca5f4d61",
  "z5mod": {
   "commit": "7321c663d4f8abf69c0f88b6b1cb6706c3e101f2",
   "files": {

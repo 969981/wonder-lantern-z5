@@ -162,3 +162,18 @@ B46 的 `Z5_EXTRA` 再加 `-DB50_WAKE_USER`。GCC 13.3.1 结果 `dcae74c851e78a4
 - 修复：停顿之后的重绘要等到一次真实半按（不是模块自己模拟的）；`vui_wk_two = 2` 表示还在等。开机那次重绘不变。SDK 状态块已无余量，所以没有新增 `cm_t` 字段。
 - 代价：如果唤醒相机的那次按键没有传给模块，唤醒后电量和焦距可能要再半按一次才出现（与 README 原有的已知情况相同）。
 - **未经实机测试**（作者相机已修好，待测试），理论上可以解决。
+
+## B52：胶片日期水印、扩展功能分组、回放预览水印（发布版，作者实机测试通过）
+
+B50 的 `Z5_EXTRA` 再加 `-DB50_DATE_STAMP -DB51_GROUP_MENU`。**编译器改为 Arm GNU Toolchain 14.2.Rel1（GCC 14.2.1）**，命令与 B46 相同：
+
+```sh
+Z5_EXTRA='-DB6_LVSNAP -DB2_LVSZ -DJPEG_LOG -DBURST_EXTRA_BITS=0x60u -DJPEG_A42 -DJPEG_A43=1 -DJPEG_A44 -DJPEG_A45 -DSETUP_SAVE_REOPEN -DLIGHTROOM_GRAIN -DA48_CRD -DJPEG_A50 -DBURST_BOOT_OFF -DA51_KERNEL2 -DFONT_EXT -DASPECT43_FX -DA83_TRACE -DA84_FW -DA43_MASK_COLOR=0xB3000000u -DB1_LVWIN -DBAT_FONT2 -DLOAD_CLIP_FIX -DASYNC_CLIP_LOAD -DB50_WAKE_USER -DB50_DATE_STAMP -DB51_GROUP_MENU' python src/card_module/build.py --sdk third_party/z5mod-sdk/sdk --firmware /path/to/current-main.BIN --legacy-firmware /path/to/legacy-main.BIN -o build/b52/Z5APP.BIN
+```
+
+结果 `a965f49477d8aaed2e7d62657961bd6391e1aa823d403b55cd85bbd6ca5f4d61`（117,060 字节），与作者实机测试的 B52 逐字节相同。SDK 的 `imgcheck` 0 处违规，`research/imgscan` 的 rodata 表扫描通过；宿主测试 `tests/card_module/verify_grouped_menu.py`、`verify_stamp_settings.py`、`verify_date_stamp.py` 全部通过（后者需要 `unicorn` 和 `arm-none-eabi-gcc`）。
+
+- `B50_DATE_STAMP`：JPEG 回调里在主图（以及 RAW+JPEG 的 JPG、全画面回放预览）右下角绘制拍摄日期，时间取自拍摄信息 `+0x261C`，方向取自 EXIF `+0x260D`；挂点复用 B47 的 `0x1009F33A`。适配 3:2、1:1、16:9、DX 和自定义画幅 4:3、5:4、2.33:1、3:1 的主图和预览尺寸。
+- `B51_GROUP_MENU`：“扩展功能”分为竖拍功能、显示功能、胶片功能三组，新增胶片日期页（开关、5 种格式、4 种颜色、光晕），中英文跟随相机语言。
+- 设置文件：`A:\SHUTTER\Z5STAMP.CFG`，四个 ASCII 数字（格式 1–5、颜色 0–3、光晕 0/1、启用 0/1）；找不到时读取旧的根目录 `Z5STAMP.CFG`（B50 的三位数格式视为已启用）。机内修改后写入并回读一致才生效，失败时菜单行显示 `!`。没有有效配置时默认关闭。
+- 实机：作者用这个文件测试了 JPEG 与 RAW+JPEG 的全画面回放、各画幅横竖拍、设置保存与断电保留（固件为 B49，模块用到的挂点与 B47 相同）。B50 的待机修复（#14）未单独确认。

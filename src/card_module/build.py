@@ -110,7 +110,9 @@ def image_data_and_fpu_checks(elf, mapfile, definitions):
         if m:
             func = (int(m[1], 16), m[2])
             continue
-        m = re.match(r'^\s*([0-9a-f]+):\s+(?:[0-9a-f]{4,8}\s+)+([a-z][a-z0-9.]*)\s*(.*)', line)
+        # Objdump uses a tab before a mnemonic and spaces before an ASCII
+        # preview of data. A byte 0x76 in a font record may display as 'v'.
+        m = re.match(r'^\s*([0-9a-f]+):\t[0-9a-f]{4,8}(?: +[0-9a-f]{4,8})* *\t([a-z][a-z0-9.]*)\s*(.*)', line)
         if not (m and func):
             continue
         mnemonic, operands = m[2], m[3]

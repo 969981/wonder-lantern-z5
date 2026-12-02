@@ -1,10 +1,10 @@
 {
-  "camera_verified": false,
+  "camera_verified": true,
   "dynamic_tests_run": false,
   "firmware_modified": false,
   "upstream_commit": "b8ffd1c",
   "release_firmware_sha256": "86b43103b24c3df9c43bfc73e46d0ee483c91adf48197c504fb3457220721852",
-  "variant": "B50-wake-user (B46 + wake repaint waits for a real half-press, issue #14)",
+  "variant": "B52-date-stamp (B50 + film date stamp, grouped Extensions menu, stamped playback previews)",
   "compiler_definitions": [
     "-DVUI_DIAG_FOCUS",
     "-DBULB_MENU",
@@ -31,7 +31,9 @@
     "-DBAT_FONT2",
     "-DLOAD_CLIP_FIX",
     "-DASYNC_CLIP_LOAD",
-    "-DB50_WAKE_USER"
+    "-DB50_WAKE_USER",
+    "-DB50_DATE_STAMP",
+    "-DB51_GROUP_MENU"
   ],
   "compatibility": {
     "firmware_group": 108,
@@ -53,7 +55,8 @@
       "a3704c6f7f7891b5d691985b6148af43d7bf4d58a35d862659661b1bd9a6c754": "bf821031 + MTP property-list wrapper 0x105A40B4, JPEG encode gate 0x1009F33A, NEF crd gate 0x101BCFA6 (+ three veneers after the burst ones, larger vertical_ui append; loader/dual_gates/grid_zebra appends unchanged); no module word addresses any patched window (audited 2026-11-23 by scanning every 32-bit value in the A52 module); the module is still built from the group-108 MAIN",
       "13525d9ba3d461833e816ba838cf86369181445f0598378352069546118de6c5": "a3704c6f + A81 photo aspect hooks 0x1020933E, 0x10143032, 0x10142A7C, 0x1034E5E4, 0x10209328, 0x1034F6D4 (+ veneers 0x105BA37C..0x105BA3AB, one 784-byte append) and eight kind-2 preview table entries; no 32-bit value in the A81 module addresses a patched window (scanned 2026-11-25); the module reads kind-2 entry 0x1167B7AC on purpose to detect this firmware; the module is still built from the group-108 MAIN",
       "1f838b83f624397182813ee68c4e9fb0b697b40c5a48843f5bb6081a5dcb5cca": "a3704c6f + A90m photo aspect stubs 0x1020933E, 0x10143032, 0x10142A7C, 0x1034E5E4, 0x1034F6D4, 0x10142F6C, 0x1034E692, 0x1034F65A, 0x10355DCC (+ veneers 0x105BA37C..0x105BA3C3, one 344-byte append at 0x12120CC0) and eight kind-2 preview table entries; no 32-bit value at any byte offset of the A91 module (1176e275) addresses a patched window (scanned 2026-11-26); the module is still built from the group-108 MAIN",
-      "b1f8cdc9ae599c63f4da9cf0e32cec1ab5790ed129f518774d235a25c730384c": "a3704c6f + B18m photo aspect and native live-view stubs: the nine A90m sites, hszw 0x10197FFC and hszf 0x1018B388, plus live-view message 0x101904A8, live-view fit call 0x1018D268, preview selectors 0x102092FA/0x10209304/0x1020930E/0x10209318 and preview buffers 0x10143572/0x101435D4/0x10143F2E routed through the hszw veneer 0x105BA3C4 (veneers 0x105BA37C..0x105BA3D3, one 696-byte append at 0x12120CC0) and eight kind-2 preview table entries; no 32-bit value at any byte offset of the B18 module (eb0d323d) addresses a patched code window, only the return addresses 0x10143577/0x10143F33/0x1020931F it compares lr against (scanned 2026-11-27); the module is still built from the group-108 MAIN"
+      "b1f8cdc9ae599c63f4da9cf0e32cec1ab5790ed129f518774d235a25c730384c": "a3704c6f + B18m photo aspect and native live-view stubs: the nine A90m sites, hszw 0x10197FFC and hszf 0x1018B388, plus live-view message 0x101904A8, live-view fit call 0x1018D268, preview selectors 0x102092FA/0x10209304/0x1020930E/0x10209318 and preview buffers 0x10143572/0x101435D4/0x10143F2E routed through the hszw veneer 0x105BA3C4 (veneers 0x105BA37C..0x105BA3D3, one 696-byte append at 0x12120CC0) and eight kind-2 preview table entries; no 32-bit value at any byte offset of the B18 module (eb0d323d) addresses a patched code window, only the return addresses 0x10143577/0x10143F33/0x1020931F it compares lr against (scanned 2026-11-27); the module is still built from the group-108 MAIN",
+      "86b43103b24c3df9c43bfc73e46d0ee483c91adf48197c504fb3457220721852": "b1f8cdc9 + B47: PTP vendor-operation hook 0x102F9E58 (10 bytes) + ptp_usb append 0x12120F78..0x12121DD8, loader retry constants 0x121202A4 / 0x121202C2 inside the loader append; no 32-bit value of the B46 module (b6dd42ed) points into these windows (audited 2026-12-01); the module is still built from the group-108 MAIN"
     }
   },
   "firmware_sha256": "6389847f5ae1e65fb8b06569bde48252486ec1818041b076b03263c562b604bf",
@@ -84,8 +87,8 @@
   "lcd_walk_identity": "callback-entry SP +28 wrapper LR, +44 controller LR; exact native code checks",
   "lcd_final_submission_hook": false,
   "lcd_diagnostics": "L39: same R/U/C/F W/D/K/N metrics on last photo output (L39L/L39E); Q also reports page/activation refusal; H maximum independent-worker statistics-read elapsed ms since boot (hex, saturated FFF); S worker result (4 acquiring,5 failure,6 published)",
-  "output_sha256": "eb0d323d66fd812af1c7762703da5066c9d677762ca025699d914401c10cda75",
-  "output_size": 105680,
+  "output_sha256": "a965f49477d8aaed2e7d62657961bd6391e1aa823d403b55cd85bbd6ca5f4d61",
+  "output_size": 117060,
   "custom_disp_settings": {
     "menu": "Extensions > Custom DISP > DISP0..DISP3",
     "menu_text_slots": [
@@ -359,7 +362,7 @@
     "vui_fn_offset": 4,
     "custom_disp_offset": 2576,
     "sdk_state_size": 4096,
-    "custom_menu_state_size": 3852
+    "custom_menu_state_size": 4720
   },
   "native_function_checks": [
     {
@@ -1933,13 +1936,13 @@
     },
     {
       "name": "disp_metadata",
-      "size": 11740,
+      "size": 11736,
       "direct_branches": 938
     },
     {
       "name": "release_cb",
-      "size": 52602,
-      "direct_branches": 3355
+      "size": 60670,
+      "direct_branches": 3902
     }
   ],
   "sdk_hashes": {
@@ -1974,21 +1977,22 @@
     "z5mod.ld": "eb739b180dea2e5e78a42362240a64a43420a2adf0e86238a8d58b52790062a6"
   },
   "source_hashes": {
-    "src/card_module/build.py": "88729a63f1ffcf1488ca77aa012f8b50dece9ecf4bfcb87dcae573bb6dddc019",
-    "src/card_module/burst_speed.inc": "d5359f52d0842d874dde765dc86d638aade79cc259aab9c0576d1a9a10f1622b",
-    "src/card_module/burst_speed_install.inc": "d3772ef0f1943f35df6ba95ab8b6a1d417527431bcd01cfcf56e703c09e20aaf",
-    "src/card_module/custom_disp/aspect_mask.h": "441cde13e33dfa6210c08514e31cc9197d6f6a4e41b12598cbdaa1bde2600c1a",
-    "src/card_module/custom_disp/compatibility.json": "340d19a39f981fae7ca51f128577726345203a3e1d0e082fd3488089588b8380",
+    "src/card_module/build.py": "e91ced22cd4955ee8b00daf8b2c75658d3d2318ab2b8ba216d7105cc98174730",
+    "src/card_module/burst_speed.inc": "edf5687cf21d3d86c958d3d3da9724cce3c74ca40030811083b5c656d4250c99",
+    "src/card_module/burst_speed_install.inc": "d690f3165ab3f5dabcf209288111b51dc26d33bdc8adb2bafa8d649c3ba80917",
+    "src/card_module/custom_disp/aspect_mask.h": "6b24512f10872a69e603bb64056713aab6ca00d1aa4e32db197cda0fdff7f666",
+    "src/card_module/custom_disp/boot_anim.h": "363d9646a308e9031308956e4eaa0087c4cf072dd62472f82f4a2d09b2a74985",
+    "src/card_module/custom_disp/compatibility.json": "0cd260160a551a48d3ccf0a367621b3b2d61462e1c57d860fb5217d9daab19a0",
     "src/card_module/custom_disp/compose.h": "0c16b43d0150cc01eb99d5c415200aa97632761f4d5eb138f2d32ff5dd1523fa",
     "src/card_module/custom_disp/diagnostics.h": "759628e254de2c4d958437b99d86c5c2fde12a752c5ac904854ec30be54be1c6",
-    "src/card_module/custom_disp/display.c": "9a1c56ddab95932ec38c778b1894ffc32bde4887aee2a491d1170855e57add29",
+    "src/card_module/custom_disp/display.c": "95edefc69c24765267533da3d7e7ded646b96ad4a2e99df99ac16e08f0f5341b",
     "src/card_module/custom_disp/histogram.h": "70fbbd9d482f97aebd14667aa1add50701a9c853da3538f171d51606e57222e9",
     "src/card_module/custom_disp/histogram_raster.h": "43ff489e69a8f37e603acfaa1d96b4c1d9b7195c2fe08d2fdbd27fc6cde8fd0f",
     "src/card_module/custom_disp/level.h": "6aabafcc316ca178947294742e756c7e1ef29b38632dfec274985de880d1a66c",
     "src/card_module/custom_disp/native_level.h": "484c22bbfc4dea2ea91f1c508017b6005b274f492b601e517d3b6405f486eba5",
     "src/card_module/custom_disp/output.h": "1c60ce68f4c180f5618f242767da8682e6d33ef386901c83e88312034fd3609c",
-    "src/card_module/custom_disp/overlay_render.h": "5c07c2a5979e48c2f555aae605ad5ebd0a16c36d836e1e50789de72c68d11685",
-    "src/card_module/custom_disp/overlay_state.h": "60f7feb19d77fec8c3650a17aa969c8cb274adc2fed4ee591da9e6eebaf826b4",
+    "src/card_module/custom_disp/overlay_render.h": "c2e540a723cd22db398944efc90da22a62ce8a92bfb9fcdcbaf6ca13ad2cc587",
+    "src/card_module/custom_disp/overlay_state.h": "3defe084a34a333fb6c8ae819818b9e462540d99feb0385f99506dbf01b1cbcf",
     "src/card_module/custom_disp/platform.json": "141f50be5ae0d8074a45a0e5fe965ea452f652a48e242b4ed5862c3434be3e46",
     "src/card_module/custom_disp/refresh.h": "f27d1a8444294a84db912d2efb562d455d8e5a5977ab7bd38507b49e555e31ad",
     "src/card_module/custom_disp/refresh_override.h": "8b2aace43d61f33c37416745b0d415658e484c4b29eae0a3ee6763e918777ee9",
@@ -2000,23 +2004,17 @@
     "src/card_module/custom_disp/smooth.h": "4b315522cc8f6fbf6a27c1a82276b99ac4a689164dd091b7ec00bab7184de7df",
     "src/card_module/custom_disp/sparse.h": "615637ee49c2b3f3f8c4ea1998c5c2735d3569082145f6f56c1e2de57df09959",
     "src/card_module/custom_disp/target.h.in": "efb0f7ec75f448df0629b3c98c9a1ca7fe3b30c97975823b0de2b57b4bf6285a",
-    "src/card_module/custom_disp.h": "253cbf3a386f191ad2c7ff64f93dbd5e09a1e692b3bc4e1fb1d3f57f00129a4e",
+    "src/card_module/custom_disp.h": "4bae581ba3cb45aa26ddee4dd18dc539b8319961421c5b7c55fd2d0d131bc330",
     "src/card_module/custom_disp_install.inc": "b739ab91e64a6dc13eb7014029ea7b312c4b238727cec08ed0da31eac12c7288",
-    "src/card_module/custom_disp_runtime.inc": "bf1045e5b1acee1b1319b75f31439bf46caa4e2945a4b80aa0500d14d549b3ca",
-    "src/card_module/main.c": "0bfbf14da4fbc17562badfd3a23da82bda457b52f658674abb94a0140644ffb8",
-    "src/card_module/vui_card.inc": "7fc0e7bea13ce5b702150024a565f86170a11de365acae3dc588c28170f93c0c",
+    "src/card_module/custom_disp_runtime.inc": "f6e004e458228fc5f43b2fe88ceadf1a3333961bad657ca0b958143541aab720",
+    "src/card_module/main.c": "2d5027b5696d8ab76e2f05bfe6084121b3e98a132abaa9f28da245d978135cb4",
+    "src/card_module/vui_card.inc": "76413abd1b61d51c9eb8c15471bea58701028c036c9b2202086faf92bb3b8a75",
     "src/card_module/z5mod-sdk.patch": "3ff80018dde9c025e07f1c6b03e5bf915f87b342388d31395c7d046ca1b65e4c"
   },
   "compiler_version": "14.2.1",
-  "limitations": "Host tests and static checks; camera results are limited to camera_verification_scope. Photo aspect live view is native (stock crop and black frame, no software mask). The build keeps the B1/B6/B12 live-view readouts, which only write into the record on \"Save log\". HDMI live view in 4:3 / 5:4 / 2.33:1 not tested.",
+  "limitations": "Camera-tested by the author as this exact output (date stamp in JPEG / RAW+JPEG playback, custom aspects, settings in SHUTTER/Z5STAMP.CFG, grouped menu); the B50 standby fix (#14) is not separately confirmed.",
   "fork_revision": "a74f6f7df4ec33b9e85465992d37d4b2d60a868f",
-  "camera_verification_scope": {
-    "matching_module_sha256": "eb0d323d66fd812af1c7762703da5066c9d677762ca025699d914401c10cda75",
-    "matching_firmware_sha256": "b1f8cdc9ae599c63f4da9cf0e32cec1ab5790ed129f518774d235a25c730384c",
-    "coverage": "Author reported on 2026-11-27: B17 (fw 6bc5e79f + module 025bf7a7) native 4:3 and 2.33:1 live view switch on, off and at power-on automatically; B18 (this firmware + module) passed, adding 5:4. No per-item record for B18. Video not adapted; MTP listing speed-up effect not verified; HDMI not tested.",
-    "windows_installer_camera_verified": false,
-    "source": "Author reported B18 passed on 2026-11-27"
-  },
+  "camera_verification_scope": "B52 exact output on the author's camera (with B49 firmware): film date stamp in JPEG and RAW+JPEG, full-screen playback previews, custom aspects landscape/portrait, settings saved in SHUTTER/Z5STAMP.CFG and kept after power-off, grouped Extensions menu.",
   "a39_reproduction": {
     "definitions": [
       "-DVUI_DIAG_FOCUS",

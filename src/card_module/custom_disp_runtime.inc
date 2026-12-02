@@ -5,6 +5,11 @@ typedef struct {
     u32 saved[64u * 6u], applied[64u * 6u], owned[12], pending, flags_cache, flags_valid;
     u32 cfg_ms, cfg_busy;
     u32 key_entry, route_owned, route_applied[2], route_pending, route_save;
+#ifdef B51_GROUP_MENU
+    u32 b51_hdr[6], b51_save_error;
+    u16 b51_hz[17][12];
+    char b51_en[17][24], b51_stamp_path[24];
+#endif
 } custom_disp_state;
 
 IMG_FN static void custom_route_sync(cm_t *c);

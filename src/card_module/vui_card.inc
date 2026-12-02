@@ -1718,6 +1718,9 @@ IMG_FN static void jpeg_mark(u32 *q, const volatile u8 *b, u32 main)
 #include "jpeg_translation.inc"
 #include "jpeg_a42.inc"
 #endif
+#ifdef B50_DATE_STAMP
+#include "date_stamp_capture.inc"
+#endif
 #ifdef LIGHTROOM_GRAIN
 IMG_FN static void a47_record(cm_t *c, u32 seed, u32 width, u32 height,
                              u32 mode, u32 level, u32 enabled)
@@ -1812,6 +1815,12 @@ IMG_FN static void jpeg_log(cm_t *c, u32 *r)
             jpeg_a42(q, b, r[7], seed, (const u8 *)h[6]);
 #else
             jpeg_a42(q, b, r[7], seed);
+#endif
+#ifdef B50_DATE_STAMP
+#ifdef B51_GROUP_MENU
+            if (!(c->date_stamp_style & STAMP_DISABLED))
+#endif
+            stamp_capture(c->date_stamp_style, b, r[7], q[13]);
 #endif
             (void)ys; (void)cs; (void)w; (void)hh; (void)yb; (void)cb; (void)row; (void)x;
 #elif defined(JPEG_MARK)
