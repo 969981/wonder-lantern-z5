@@ -1,6 +1,8 @@
 # Z5 Extensions
 
-> **Note: this project is paused and expected to resume in mid-to-late January 2027.** The current release is B50 (**not yet tested on a camera; testing needed**).
+> The current release is B50 (**not yet tested on a camera; testing needed**).
+>
+> **New finding: a broken MAIN firmware can be repaired without opening the camera.** The author bricked a Z 5 on purpose by erasing the start of MAIN and wrote it back through the boot loader's card-loaded program path (SAPP); the camera works again. The key: switch OFF, rescue card in, **hold OK + MENU + zoom-in, then insert the battery**. Research, sources and lessons: [WonderLantern/z5-sapp-rescue](https://github.com/WonderLantern/z5-sapp-rescue).
 
 [中文](README.md)
 
@@ -36,7 +38,7 @@ This project is not affiliated with, authorised by, or supported by Nikon. **Fla
 
 The new features have not been checked separately in the viewfinder or in movie mode, and restoring stock behaviour by removing the card has not been rechecked on the latest build. See [PLAN.md](PLAN.md) for completed and future work and [docs/PROGRESS.md](docs/PROGRESS.md) for development notes (both in Chinese).
 
-**Current version B50** (firmware B47 + card module B50): **not yet tested on a camera; testing needed** (the author's camera is being repaired). It fixes [#14](https://github.com/WonderLantern/wonder-lantern-z5/issues/14) on top of B47: with Portrait UI on, the screen dimmed, woke up again and never went to standby. The portrait wake repaint presses the shutter halfway for a moment and took the dimming before standby for a wake; B50 now waits for a real half-press after a pause before it repaints. This should fix it in theory; please test and report. Until it is confirmed, turning Portrait UI off also avoids the problem.
+**Current version B50** (firmware B47 + card module B50): **not yet tested on a camera; testing needed** (the author's camera has been repaired; testing is next). It fixes [#14](https://github.com/WonderLantern/wonder-lantern-z5/issues/14) on top of B47: with Portrait UI on, the screen dimmed, woke up again and never went to standby. The portrait wake repaint presses the shutter halfway for a moment and took the dimming before standby for a wake; B50 now waits for a real half-press after a pause before it repaints. This should fix it in theory; please test and report. Until it is confirmed, turning Portrait UI off also avoids the problem.
 
 **B47** (firmware B47 + card module B46, the combination tested on the author's camera): on top of B18 it fixes the features not loading with two cards, slow cards or quick power cycles (`X3 A1`) and retries the boot load faster; the battery percent uses clearer digits; changing the shutter-sound type or volume no longer reads freed memory (B20); 1.WAV is read in the background at power-on so slow cards no longer hang the boot (B27); the firmware adds experimental USB direct-link operations (see the table).
 
