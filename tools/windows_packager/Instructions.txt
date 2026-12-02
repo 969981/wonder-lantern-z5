@@ -3,7 +3,7 @@ Z5 Extensions instructions
 Camera: Nikon Z 5, firmware C 1.50.
 This project is not affiliated with Nikon. Flashing modified firmware can damage the camera. Read these instructions completely and decide for yourself whether to go ahead.
 
-B52 (firmware B47 + module B52, tested on the author's camera): adds a film date stamp. Setup menu -> Extensions -> Film -> Date stamp: 5 formats, 4 colours and an optional glow, off by default; printed in the lower right of JPEGs, and the RAW+JPEG and full-screen playback previews carry it too. The Extensions menu is grouped into Portrait, Display and Film. Settings are saved on the card in SHUTTER\Z5STAMP.CFG.
+B52 (firmware B47 + module B52, tested on the author's camera): adds a film date stamp. Setup menu -> Extensions -> Film features -> Film date stamp: 5 formats, 4 colours and an optional glow, off by default; printed in the lower right of JPEGs, and the RAW+JPEG and full-screen playback previews carry it too. The Extensions menu is grouped into Portrait, Display and Film. Settings are saved on the card in SHUTTER\Z5STAMP.CFG.
 B50 (firmware B47 + module B50, NOT YET TESTED on a camera; testing needed): fixes the screen waking up again and never going to standby with Portrait UI on (#14). It should fix it in theory; please test and report. Turning Portrait UI off also avoids the problem.
 B47 (firmware B47 + module B46): the features now load with two cards, slow cards or quick power cycles (My Menu showed X3 A1) and appear sooner at power-on; clearer battery-percent digits; changing the shutter-sound type or volume no longer reads freed memory; 1.WAV is read in the background at power-on so slow cards no longer hang the boot; the firmware adds experimental USB direct-link operations (no computer tool is included; connect the camera only to computers you trust). Tested on the author's camera as this combination.
 B18: photo aspect now uses native live view (4:3, 2.33:1 and the new 5:4): the monitor and the viewfinder show the stock black frame, the picture is not distorted, the old software mask's empty boxes and flicker are gone, and Custom DISP is not needed. Since A91 NEF files keep the stock RAW size (Lightroom opens them); since A81: Bulb series with shot count and interval, separate electronic / mechanical shutter-sound switches, and menus that follow the camera language (English or Simplified Chinese). Tested on the author's camera (the effect of the faster photo listing over USB is not verified; live view over HDMI not tested). This program is a standalone Windows program; Python does not need to be installed.
@@ -11,7 +11,7 @@ Photo aspect: Photo shooting menu -> Photo aspect, choose Off / 4:3 / 5:4 / 2.33
 [Known issue] With NEF only, the first zoom in the instant review is sometimes black or garbled; pressing zoom again works.
 [Known issue] When a 2.33:1 photo is zoomed in playback, the small navigator window at the bottom right is slightly distorted.
 [Known issue] Playback zoom works only for photos in the currently selected aspect; with 2.33:1 selected, zooming a 4:3 photo may say it cannot be enlarged.
-FILM is under Setup menu -> Extensions -> FILM: FUJI400 / HP5, strength 1-6, NEF write. Each shot takes about 1.1 s more; with grain on, avoid high-speed bursts (low-speed 3 frames per second runs continuously).
+FILM is under Setup menu -> Extensions -> Film features -> FILM: FUJI400 / HP5, strength 1-6, NEF write. Each shot takes about 1.1 s more; with grain on, avoid high-speed bursts (low-speed 3 frames per second runs continuously).
 For Lightroom Classic to apply the grain automatically: Preferences -> Presets -> Raw Defaults -> Global, choose "Camera Settings".
 The burst speed-up is off at every power-on. "Save log" is the last row of the Setup menu.
 Portrait UI and portrait touch are still in testing. In portrait, the i-menu second and third level pages and touch were tested only with the 12 i-menu items set on the author's camera (Set Picture Control, ISO sensitivity, Flash mode, Silent photography, HDR, AF-area mode, White balance, Active D-Lighting, Metering, Choose image area, Vibration reduction, Focus mode); other items are not known to work. Known issue: after waking from standby, the battery and focal length appear only after a half-press.
@@ -61,15 +61,23 @@ If a sound is not in the right format, double-click "ShutterSoundConverter.exe" 
 
 5. Extensions menu
 
-The last row of the Setup menu, "Extensions", holds:
-  Shutter sound    electronic shutter, mechanical shutter, type, volume, reload
-  Photo zebra      also turn on the stock highlight display pattern in Custom Settings group g
-  Portrait UI      the display turns upright when the camera is held vertically (on by default)
-  Portrait touch   touch in portrait; when off, touches in portrait are ignored, landscape is unaffected
-  Focal length     focal length for every CPU lens
-  Battery %        charge in percent inside the battery icon, red at 20 % and below
-  Custom DISP      turn the master switch on, then set level, histogram and details per page (off by default when upgrading from A19)
-  FILM             film grain type, strength, NEF write
+The card module's settings are in the last three rows of the Setup menu: "Extensions", "Burst speed-up" and "Save log".
+
+Extensions (grouped in B52):
+  Shutter sound          electronic shutter, mechanical shutter, type, volume, reload
+  Portrait features
+    Portrait UI          the display turns upright when the camera is held vertically (on by default)
+    Portrait touch       touch in portrait; when off, touches in portrait are ignored, landscape is unaffected
+  Display features
+    Photo zebra          also turn on the stock highlight display pattern in Custom Settings group g
+    Focal length         focal length for every CPU lens
+    Battery %            charge in percent inside the battery icon, red at 20 % and below
+  Film features
+    FILM                 film grain: Off / FUJI400 / HP5, strength 1-6, NEF write
+    Film date stamp      Date stamp on/off (off by default), Format (5), Color (orange, red, yellow, white), Glow
+  Custom DISP            turn the master switch on, then set level, histogram and details per page (off by default when upgrading from A19)
+Press Back to go up one level. The date stamp settings are saved on the card in SHUTTER\Z5STAMP.CFG; if the write fails, "!" appears after the Date stamp row. When upgrading from an older version, every switch keeps its state; it has only moved into a group.
+Burst speed-up: the row below "Extensions" in the Setup menu; two speed-up switches (mechanical, electronic), off at every power-on.
 Save log: the last row of the Setup menu; when something goes wrong, press OK there to save a record (see section 7).
 Timed Bulb: Photo shooting menu -> Timed Bulb. Set hours, minutes, seconds, shot count and interval, then press "Start"; exposure begins about 1.5 seconds later.
 Framing grid: in Custom Setting d8 choose On (4x4), Off, 3x3 or 2x2.

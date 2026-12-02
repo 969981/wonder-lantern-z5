@@ -29,7 +29,7 @@ This project is not affiliated with, authorised by, or supported by Nikon. **Fla
 | Timed Bulb | Set hours, minutes, seconds, shot count and interval in the photo shooting menu. Start exits the menu and begins exposure about 1.5 seconds later. How it works and the measured data: [docs/TIMED_BULB.md](docs/TIMED_BULB.md) (Chinese) | **Tested on the author's camera** (series: A55) |
 | Photo aspect | 4:3, 5:4 or 2.33:1 in the photo shooting menu; JPG and NEF are recorded in that shape. **From B18 the live view is cropped natively by the camera**: the monitor and the viewfinder show the stock black frame, the picture is not distorted, there is no software mask any more and Custom DISP is not needed; the change applies by itself after leaving the menu and at power-on. NEF-only shots also play back and zoom in the chosen shape. **Known issues:** with NEF only, the first zoom in the instant review is sometimes black or garbled; at 2.33:1 the small navigator window in zoomed playback is slightly distorted. See [docs/PHOTO_ASPECT.md](docs/PHOTO_ASPECT.md) (Chinese) | **Tested on the author's camera** (B18) |
 | Film grain FILM | FUJI400 / HP5, strength 1–6, on the JPG and the NEF's embedded preview; about 1.1 s per image. **Avoid high-speed bursts with grain on** (low-speed 3 fps ran 20+ frames without waiting; high speed waits 1–2 s after 4 frames). Implementation and parameters: [docs/FILM_GRAIN.md](docs/FILM_GRAIN.md) (Chinese) | **Tested on the author's camera** (A52) |
-| Film date stamp | Setup menu -> Extensions -> Film -> Date stamp: prints the shooting date in the lower right of JPEGs (upright, following the photo orientation). 5 formats (Y-M-D, Y-M-D h:m, M-D-Y, D-M-Y, D h:m), 4 colours (orange, red, yellow, white), optional glow; off by default. The JPEG of RAW+JPEG and the full-screen playback preview carry it too, for every photo aspect (4:3, 5:4, 2.33:1, ...); NEF raw data is unchanged. Settings live on the card in `SHUTTER\Z5STAMP.CFG` | **Tested on the author's camera** (B52) |
+| Film date stamp | Setup menu -> Extensions -> Film features -> Film date stamp: prints the shooting date in the lower right of JPEGs (upright, following the photo orientation). 5 formats (Y-M-D, Y-M-D h:m, M-D-Y, D-M-Y, D h:m), 4 colours (orange, red, yellow, white), optional glow; off by default. The JPEG of RAW+JPEG and the full-screen playback preview carry it too, for every photo aspect (4:3, 5:4, 2.33:1, ...); NEF raw data is unchanged. Settings live on the card in `SHUTTER\Z5STAMP.CFG` | **Tested on the author's camera** (B52) |
 | Lightroom grain inside the NEF | With "NEF write: On" the camera writes matching Lightroom grain into the NEF's own XMP; with Lightroom's raw default set to "Camera Settings" it applies on import, no sidecar files | **Tested on the author's camera** (Lightroom Classic 13.2) |
 | Faster photo listing over USB | Speeds up listing photos on a computer over USB (port of Z30 mtp-fast); on whenever the card module is installed | Ran on the author's camera, **effect not verified** |
 | Test records | One-press record of a problem (`Z5LOG` folder) for feedback | Yes |
@@ -121,22 +121,45 @@ The result is `SND.WAV` in that folder. Rename it and put it in `SHUTTER`.
 
 ### 6. Menus
 
-The last row of the Setup menu, "Extensions" (扩展功能 in Chinese), holds:
+The card module's settings are in the **last three rows of the Setup menu**:
 
-| Item | What it does |
+| Setup menu row | What it does |
 | --- | --- |
-| Shutter sound | Separate electronic / mechanical switches, sound type, volume, reload |
-| Photo zebra | Also turn on the stock highlight display pattern in Custom Settings group g |
-| Portrait UI | Portrait layout master switch (on in the generated settings file) |
-| Portrait touch | Touch in portrait; when off, touches in portrait are ignored, landscape is unaffected |
-| Focal length | Focal length for every CPU lens |
-| Battery % | Charge in percent inside the battery icon, red at 20 % and below |
-| Custom DISP | One master for DISP0–DISP3; configure level, histogram and details per page; LCD/EVF remember their pages separately |
-| Timed Bulb | Set hours, minutes and seconds in the photo shooting menu. Start exits the menu and begins exposure about 1.5 seconds later. | A19 tested on camera. User reported A39 worked. |
-| FILM | Film grain: off / FUJI400 / HP5, strength 1–6, NEF write (on: Lightroom grain in the NEF). See [docs/FILM_GRAIN.md](docs/FILM_GRAIN.md) |
+| Extensions | Switches for every feature, grouped since B51 (see below) |
+| Burst speed-up | Two switches: mechanical shutter speed-up and electronic shutter speed-up. Off at every power-on; when turned on it lasts until power-off. With it on, the stock "show all frames in a burst" cannot show live view during the burst, and exposure and focus stay at the first frame, so use it with AF-S only. See [docs/BURST_SPEED.md](docs/BURST_SPEED.md) |
+| Save log | When something goes wrong, stay on that screen, come here and press OK to save a record. The row shows its number ("01"); after all 20 fill, the oldest is overwritten |
 
-**Save log** is now the last row of the Setup menu: it saves a test record; the row shows the file number ("01"), cycling over the oldest after all 20 fill.
+**Extensions** (B52):
 
+```
+Extensions
+├─ Shutter sound        separate electronic / mechanical switches; type, volume; Reload re-reads the sound files
+├─ Portrait features
+│   ├─ Portrait UI      On/Off: portrait layout master switch (on in the generated settings file)
+│   └─ Portrait touch   On/Off: when off, touches in portrait are ignored; landscape is unaffected
+├─ Display features
+│   ├─ Photo zebra      On/Off: also turn on the stock highlight display pattern in Custom Settings group g
+│   ├─ Focal length     On/Off: focal length for every CPU lens
+│   └─ Battery %        On/Off: charge in percent inside the battery icon, red at 20 % and below
+├─ Film features
+│   ├─ FILM             Off / FUJI400 / HP5; Strength 1-6; NEF write (on: Lightroom grain in the NEF)
+│   └─ Film date stamp
+│       ├─ Date stamp   On/Off (off by default)
+│       ├─ Format       Year Month Day / Year Month Day Time / Month Day Year / Day Month Year / Day Time
+│       ├─ Color        Orange / Red / Yellow / White
+│       └─ Glow         On/Off
+└─ Custom DISP          one master for DISP0-DISP3; level, histogram and details per page; LCD/EVF remember their pages separately
+```
+
+- **Back** returns one level up; from a group page it returns to Extensions.
+- Film grain: see [docs/FILM_GRAIN.md](docs/FILM_GRAIN.md). The date stamp is printed in the lower right of JPEGs, upright for the photo orientation. The JPEG of RAW+JPEG and the full-screen playback preview carry it too. NEF raw data is unchanged.
+- **Where the date stamp settings are saved.** A change is written at once to `SHUTTER\Z5STAMP.CFG` on the card and read back.
+  - If the write fails, "!" appears after the Date stamp row and the change is not applied.
+  - An old `Z5STAMP.CFG` in the card root (B50/B51) is still read. Change any date setting once in the camera and it is saved in the new place; after that the old file can be deleted.
+  - Other settings are kept in `SHUTTER\MENU.DAT`.
+- **Upgrading from B50 or earlier.** Every switch keeps its state; it has only moved into a group.
+
+Other:
 
 - **Framing grid:** Custom Setting d8, with On (4×4), Off, 3×3, or 2×2 (centre cross).
 - **Histogram with level:** press DISP to reach the virtual horizon page. It appears about 1 second after power-on or wake, and "Apply settings to live view" must be on.
