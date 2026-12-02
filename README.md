@@ -2,7 +2,7 @@
 
 > 当前发布版为 **B52**（固件 B47 + 卡上模块 B52，作者实机测试通过）：新增胶片日期水印，“扩展功能”菜单改为分组。
 >
-> **救砖（SAPP）单独发布**：MAIN 固件损坏可以不拆机救回；现在还有一张“通用恢复卡”（Ca74），能把相机恢复为原厂 C 1.50，并把救援日志写到卡上。下载和操作说明见 [WonderLantern/z5-sapp-rescue](https://github.com/WonderLantern/z5-sapp-rescue)，与本项目的固件和卡上模块无关，需要时再用。
+> **救砖（SAPP）**：MAIN 固件损坏可以不拆机救回，原理和方法见 [WonderLantern/z5-sapp-rescue](https://github.com/WonderLantern/z5-sapp-rescue)。那里只有文档，救援程序已全部撤下（之前的背屏部分用到了从原厂固件复制的数据，不是净室实现）。
 
 [English](README.en.md)
 
