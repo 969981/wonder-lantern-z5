@@ -86,6 +86,8 @@ Module status: the last row of MY MENU; "OK ..." means the module is working.
 
 6. Recovery
 
+Lens compatibility: tested only with Nikon, Tamron and Viltrox lenses; other third-party lenses (especially other Chinese brands) are not guaranteed to work. One Yongnuo 85 mm lens has been reported as not recognised with this firmware.
+
 If the camera hangs, the power switch and removing the card may not respond: remove the battery first, then remove the card or delete Z5APP.BIN from the card on a computer, put the battery back and turn the camera on. To go back to stock, use EG165050.BIN in the "restore-stock-MAIN" folder of the result and follow its README.txt. Do not use Nikon's full Z_5_0150.bin for this: it also re-flashes the EX sub-processor, and if power is lost or the battery is removed during that part the camera may not turn on at all and cannot be repaired by software. Remove third-party lenses before updating; never remove the battery during an update. If the progress stops for a long time, keep waiting and contact the maintainer.
 
 7. Reporting a problem
