@@ -57,7 +57,7 @@ The user reported that A39 worked in camera testing. Individual display scenario
 
 ## Windows tool (no installation)
 
-Download `Z5Extensions-EN.exe` (English) or `Z5Extensions.exe` (Chinese) from the [B52 release](https://github.com/WonderLantern/wonder-lantern-z5/releases/tag/b52-20261202). It generates the B47 firmware and the B52 card module and card files from the official C 1.50 file. It is a standalone Windows program: Python does not need to be installed. These two programs are the only downloads: separate module files and update bundles are no longer provided. To update, download the new exe. The English program writes English instructions and an English shutter sound converter into the output. If the decoder download fails (for example behind a GitHub accelerator, a proxy or antivirus HTTPS scanning), the program shows a link: download the decoder archive in a browser and choose it in the program; every file is still checked against its fixed SHA-256.
+Download `Z5Extensions-EN.exe` (English) or `Z5Extensions.exe` (Chinese) from the [B52 release (updated 2026-12-05: adds the stock MAIN restore file)](https://github.com/WonderLantern/wonder-lantern-z5/releases/tag/b52-restore-20261205). It generates the B47 firmware and the B52 card module and card files from the official C 1.50 file. It is a standalone Windows program: Python does not need to be installed. These two programs are the only downloads: separate module files and update bundles are no longer provided. To update, download the new exe. The English program writes English instructions and an English shutter sound converter into the output. If the decoder download fails (for example behind a GitHub accelerator, a proxy or antivirus HTTPS scanning), the program shows a link: download the decoder archive in a browser and choose it in the program; every file is still checked against its fixed SHA-256.
 
 ## Usage
 
@@ -185,7 +185,7 @@ If the camera freezes, the power switch and removing the card may have no effect
 
 ### Going back to stock (use the stock MAIN file, not Nikon's full package)
 
-The installer's result folder contains "restore-stock-MAIN" (also written by `patch.py` as `restore-stock-MAIN/`). Its `EG165050.BIN` is the stock C 1.50 MAIN taken unchanged from your own `Z_5_0150.bin` (SHA-256 `1d9742a9…e98`).
+The installer's result folder contains "restore-stock-MAIN" (also written by `patch.py` as `restore-stock-MAIN/`). Its `EG165050.BIN` is the stock C 1.50 MAIN taken unchanged from your own `Z_5_0150.bin` (SHA-256 `1d9742a9…e98`). **Tested on the author's camera:** installing it from the camera's firmware update menu went back to stock, and installing the extension firmware again worked (2026-12-05).
 
 1. Charge the battery fully. Remove third-party lenses; fit a Nikon lens or the body cap.
 2. Copy only this `EG165050.BIN` to the root of the card in slot 1. Do not also keep this project's `EG165050.BIN` or a `Z_5_*.BIN` on the card. Delete `Z5APP.BIN`.
