@@ -68,6 +68,7 @@ TEXT = {
                         '2. 回到本程序，选择下载好的压缩包。程序会逐个核对文件的 SHA-256，之后生成不再需要联网。',
         ask_import='\n\n链接已复制到剪贴板。现在选择已下载的压缩包吗？', import_title='选择解码器压缩包',
         archive_files='压缩包', archive_bad='这个压缩包不是所需版本的解码器：', guide='使用说明.txt', guide_out='使用说明.txt',
+        restore_dir='刷回原厂用这个（只含原厂MAIN）',
         copies=(('AudioConverter.exe', '快门声音转换工具.exe'), ('make_snd_wav.py', '音频转换工具源码.py'),
                 ('audio_app.py', '音频转换界面源码.py'), ('GPL-2.0.txt', '音频转换工具-GPL-2.0.txt'))),
     'en': dict(
@@ -90,7 +91,7 @@ TEXT = {
         ask_import='\n\nThe link has been copied to the clipboard. Choose the downloaded archive now?',
         import_title='Choose the decoder archive', archive_files='Archives',
         archive_bad='This archive is not the required decoder version: ',
-        guide='Instructions.txt', guide_out='Instructions.txt',
+        guide='Instructions.txt', guide_out='Instructions.txt', restore_dir='restore-stock-MAIN (use this to go back to stock)',
         copies=(('AudioConverter.exe', 'ShutterSoundConverter.exe'), ('make_snd_wav.py', 'sound_converter_source.py'),
                 ('audio_app.py', 'sound_converter_ui_source.py'), ('GPL-2.0.txt', 'ShutterSoundConverter-GPL-2.0.txt'))),
 }
@@ -207,6 +208,7 @@ def generate(source, dest):
     try:
         sys.argv = ['patch.py', '--source', str(source), '--output', str(staging)]
         patch.main()
+        (staging / patch.RESTORE_DIR).rename(staging / T['restore_dir'])
         guide = (ROOT / T['guide']).read_text(encoding='utf-8')
         (staging / T['guide_out']).write_text(guide, encoding='utf-8-sig', newline='\r\n')
         for src, dst in T['copies']:

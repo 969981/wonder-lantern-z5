@@ -2,6 +2,8 @@
 
 > The current release is **B52** (firmware B47 + card module B52, tested on the author's camera): adds a film date stamp and groups the Extensions menu.
 >
+> **Important: to go back to stock, use the stock-MAIN-only file the installer writes, not Nikon's full package** (the full package re-flashes the EX sub-processor; an interruption there may be unrecoverable). Remove third-party lenses before updating and never remove the battery during an update. See [Going back to stock](#going-back-to-stock-use-the-stock-main-file-not-nikons-full-package). One report so far: a Yongnuo 85 mm lens is not recognised with this firmware; under investigation.
+>
 > **Rescue (SAPP).** A broken MAIN firmware can be repaired without opening the camera; the principles and method are documented in [WonderLantern/z5-sapp-rescue](https://github.com/WonderLantern/z5-sapp-rescue). That repository now holds documentation only: the rescue programs have been withdrawn, because their rear-LCD part used data copied from the stock firmware and was not a clean-room implementation.
 
 [中文](README.md)
@@ -181,7 +183,16 @@ If the camera freezes, the power switch and removing the card may have no effect
 2. Remove the card, or delete `Z5APP.BIN` from it on a computer.
 3. Put the battery back and turn the camera on. Without the module, it runs the stock path.
 
-To restore the camera completely, download the Z 5 C 1.50 firmware from Nikon and install it following the official steps.
+### Going back to stock (use the stock MAIN file, not Nikon's full package)
+
+The installer's result folder contains "restore-stock-MAIN" (also written by `patch.py` as `restore-stock-MAIN/`). Its `EG165050.BIN` is the stock C 1.50 MAIN taken unchanged from your own `Z_5_0150.bin` (SHA-256 `1d9742a9…e98`).
+
+1. Charge the battery fully. Remove third-party lenses; fit a Nikon lens or the body cap.
+2. Copy only this `EG165050.BIN` to the root of the card in slot 1. Do not also keep this project's `EG165050.BIN` or a `Z_5_*.BIN` on the card. Delete `Z5APP.BIN`.
+3. Setup menu → Firmware version → Update.
+4. During the update do not turn the camera off or remove the battery or the card. If the progress stops for a long time, keep waiting, photograph the screen and contact the maintainer; **do not remove the battery**.
+
+**Do not use Nikon's full `Z_5_0150.bin` to go back.** This project changes only MAIN; the EX sub-processor was never changed and does not need to be written again. The full package re-flashes EX, and if power is lost or the battery is removed during that part, the camera may not turn on at all and cannot be repaired by software (offline analysis, `camera_verified: false`).
 
 ## Repository contents
 

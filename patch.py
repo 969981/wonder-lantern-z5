@@ -36,6 +36,44 @@ THIRD_PARTY = HERE / 'third_party' / 'z5mod'
 MENU_DAT = struct.pack('<II', 0x4D53355A, 1 | (1 << 8) | (5 << 16) | (1 << 27))
 RECORD_FILES = 20          # empty test-record files A:\Z5LOG\DIAG01.BIN .. DIAG20.BIN (the camera keeps only overwritten files)
 RECORD_SIZE = 0x40000
+# Stock MAIN alone, for going back to stock without re-flashing the EX sub-processor (see RESTORE_NOTE).
+RESTORE_DIR = 'restore-stock-MAIN'
+RESTORE_NOTE = """恢复原厂 MAIN（Restore stock MAIN） / English below
+
+本文件夹的 EG165050.BIN 是尼康 Z 5 C 1.50 的原厂 MAIN 模块，从你自己的 Z_5_0150.bin 中原样取出，没有任何修改
+（SHA-256 1d9742a951ea8a8ebe695fa9bb1f29a3be73e16dfe4a8372d997e903bbc58e98）。
+刷入后相机的 MAIN 回到原厂 C 1.50。副处理器 EX 等其他部分不会被重新写入；本项目的固件从未改动过它们。
+
+请用这个文件刷回原厂，不要用尼康官网的完整包 Z_5_0150.bin。
+完整包除了 MAIN，还会重新写入副处理器 EX。如果这一段中途断电或取出电池，
+相机可能完全无法开机，并且不能用软件修复。
+
+步骤：
+1. 电池充满。取下第三方镜头，装上尼康镜头或机身盖。
+2. 只把本文件夹里的 EG165050.BIN 复制到存储卡（卡槽 1）根目录。
+   卡上不要同时有本项目的 EG165050.BIN 或 Z_5_*.BIN。删除卡上的 Z5APP.BIN。
+3. 设定菜单 → 固件版本 → 更新，按屏幕提示进行。
+4. 更新过程中不要关机、不要取出电池或存储卡、不要按键。
+   如果进度长时间不动，请继续等待，拍下屏幕，然后联系维护者，不要取出电池。
+
+--------------------------------------------------------------------------------
+
+EG165050.BIN in this folder is the stock MAIN module of the Nikon Z 5 C 1.50 firmware, taken unchanged from your own
+Z_5_0150.bin (SHA-256 above). Installing it returns MAIN to stock C 1.50. The EX sub-processor and the other parts are
+not written again; this project's firmware never changed them.
+
+Use this file to go back to stock, not Nikon's full Z_5_0150.bin. The full package also re-flashes the EX
+sub-processor; if power is lost or the battery is removed during that part, the camera may not turn on at all and
+cannot be repaired by software.
+
+Steps:
+1. Charge the battery fully. Remove third-party lenses; fit a Nikon lens or the body cap.
+2. Copy only EG165050.BIN from this folder to the root of the card in slot 1. Do not also keep this project's
+   EG165050.BIN or a Z_5_*.BIN on the card. Delete Z5APP.BIN from the card.
+3. Setup menu -> Firmware version -> Update, and follow the screen.
+4. During the update do not turn the camera off, remove the battery or the card, or press buttons. If the progress
+   stops for a long time, keep waiting, photograph the screen and contact the maintainer; do not remove the battery.
+"""
 
 
 def sha256(data):
@@ -138,7 +176,12 @@ def main():
     card = CARD_MODULE.read_bytes()
     if sha256(card) != data['card_module_sha256']:
         raise SystemExit('card/Z5APP.BIN does not match the release manifest; nothing was written.')
+    stock = bytes(main_module.data)
+    if sha256(stock) != data['stock_main_sha256'] or binascii.crc_hqx(stock, 0):
+        raise SystemExit('The stock MAIN module does not verify; nothing was written.')
 
+    write_new(args.output / RESTORE_DIR / 'EG165050.BIN', stock)
+    write_new(args.output / RESTORE_DIR / 'README.txt', RESTORE_NOTE.replace('\n', '\r\n').encode('utf-8-sig'))
     write_new(args.output / 'EG165050.BIN', output)
     write_new(args.output / 'card' / 'Z5APP.BIN', card)
     write_new(args.output / 'card' / 'SHUTTER' / 'MENU.DAT', MENU_DAT)
@@ -153,6 +196,8 @@ def main():
     print('  SHA-256 %s' % data['output_sha256'])
     print('Card files are in %s' % (args.output / 'card'))
     print('Five test sounds and 20 empty test-record files (Z5LOG) are included. See README.md before flashing.')
+    print('Stock MAIN for going back to stock: %s (use it instead of the full Z_5_0150.bin)'
+          % (args.output / RESTORE_DIR / 'EG165050.BIN'))
 
 
 if __name__ == '__main__':
