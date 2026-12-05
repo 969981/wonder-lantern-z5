@@ -1,8 +1,21 @@
 # Z5 Extensions
 
-> The current release is **B52** (firmware B47 + card module B52, tested on the author's camera): adds a film date stamp and groups the Extensions menu.
+> [!CAUTION]
+> ## ⚠️ Read before going back to stock (updated 2026-12-05)
 >
-> **Important: to go back to stock, use the stock-MAIN-only file the installer writes, not Nikon's full package** (the full package re-flashes the EX sub-processor; an interruption there may be unrecoverable). Remove third-party lenses before updating and never remove the battery during an update. See [Going back to stock](#going-back-to-stock-use-the-stock-main-file-not-nikons-full-package). **Lens compatibility:** tested only with Nikon, Tamron and Viltrox lenses; other third-party lenses (especially other Chinese brands) are not guaranteed to work. One report so far: a Yongnuo 85 mm lens is not recognised with this firmware (aperture ring not detected, lens not activated); under investigation.
+> **Go back to stock with `EG165050.BIN` from the installer's "restore-stock-MAIN" folder. Do not use Nikon's full package `Z_5_0150.bin`.**
+>
+> - **Why:** this project changes only MAIN. The stock-MAIN-only file rewrites only MAIN and leaves the EX sub-processor and everything else alone. Tested on the author's camera: going back to stock with it, then installing the extension firmware again, both worked.
+> - **What the full package does:** besides MAIN it re-flashes the **EX sub-processor, the body VR (stabiliser) and the touch panel**. All of this happens while the progress bar shows **the first cell**, which can last a long time. **If the battery is removed then, the camera may not turn on at all and cannot be repaired by software; only opening the camera or Nikon service can fix it.**
+> - **It has happened:** a user went back to stock with the full package, it **stayed in the first cell for about 20 minutes**, the battery was removed, and the camera no longer works.
+> - **Before updating:** charge the battery fully. **Remove third-party lenses**; fit a Nikon lens or the body cap. Keep only one firmware file on the card.
+> - **During the update:** do not turn the camera off, remove the battery or card, or press buttons. If the progress stops for a long time, **keep waiting**, photograph the screen and contact the maintainer; **do not remove the battery**.
+> - **Lens compatibility:** tested only with **Nikon, Tamron and Viltrox** lenses. Other third-party lenses (especially other Chinese brands) are **not guaranteed** to work. One report so far: a Yongnuo 85 mm lens is not recognised with this firmware (aperture ring not detected, lens not activated); under investigation.
+> - **Rescue limits:** the SAPP rescue can repair MAIN only. It cannot help when EX is damaged.
+>
+> Full steps: [Going back to stock](#going-back-to-stock-use-the-stock-main-file-not-nikons-full-package).
+
+> The current release is **B52** (firmware B47 + card module B52, tested on the author's camera): adds a film date stamp and groups the Extensions menu.
 >
 > **Rescue (SAPP).** A broken MAIN firmware can be repaired without opening the camera; the principles and method are documented in [WonderLantern/z5-sapp-rescue](https://github.com/WonderLantern/z5-sapp-rescue). That repository now holds documentation only: the rescue programs have been withdrawn, because their rear-LCD part used data copied from the stock firmware and was not a clean-room implementation.
 
